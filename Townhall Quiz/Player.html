@@ -261,58 +261,80 @@ var PARTICIPANTS = [
 
 
 /* ═══ QUESTIONS ═══ */
-var QS = [
+
+var QS=[
+/* Q1 — Shuffled: D-B-A-C */
 {em:'⏰',tx:"It's 5pm on Friday. A 'super urgent' data request arrives. You...",
- opts:[{l:'A',t:'Already had a draft ready — you saw this coming on Wednesday',k:'crystal'},
+ opts:[{l:'A',t:'Fire up Excel, smash it out in 20 minutes, send, close laptop',k:'bolt'},
        {l:'B',t:'Open the source file and start cross-checking every number',k:'magnify'},
-       {l:'C',t:'Call the requester first: "What decision does this need to support?"',k:'bridge'},
-       {l:'D',t:'Fire up Excel, smash it out in 20 minutes, send, close laptop',k:'bolt'}]},
+       {l:'C',t:'Already had a draft ready — you saw this coming on Wednesday',k:'crystal'},
+       {l:'D',t:'Call the requester first: "What decision does this need to support?"',k:'bridge'}]},
+
+/* Q2 — Shuffled: C-A-D-B */
 {em:'🎁',tx:"Your dream Christmas gift from the I&A Workshop would be...",
- opts:[{l:'A',t:'A crystal ball that shows market trends 6 months ahead',k:'crystal'},
-       {l:'B',t:'An unlimited data license with 10 years of history across all sources',k:'magnify'},
-       {l:'C',t:'A team retreat where everyone shares their proudest 2026 moment',k:'bridge'},
-       {l:'D',t:'A magic wand that auto-generates all decks and presentations',k:'bolt'}]},
+ opts:[{l:'A',t:'A team retreat where everyone shares their proudest 2026 moment',k:'bridge'},
+       {l:'B',t:'A crystal ball that shows market trends 6 months ahead',k:'crystal'},
+       {l:'C',t:'A magic wand that auto-generates all decks and presentations',k:'bolt'},
+       {l:'D',t:'An unlimited data license with 10 years of history across all sources',k:'magnify'}]},
+
+/* Q3 — Shuffled: B-D-C-A */
 {em:'📊',tx:"You're in a retailer meeting and the data contradicts your story. You...",
- opts:[{l:'A',t:'Pivot smoothly — you always have a Plan B narrative ready',k:'crystal'},
-       {l:'B',t:'Ask for 2 minutes to verify which number is correct',k:'magnify'},
-       {l:'C',t:'Turn it into dialogue: "Interesting — what are you seeing from your side?"',k:'bridge'},
-       {l:'D',t:'Acknowledge it, commit to follow-up by EOD, move to next point',k:'bolt'}]},
+ opts:[{l:'A',t:'Ask for 2 minutes to verify which number is correct',k:'magnify'},
+       {l:'B',t:'Acknowledge it, commit to follow-up by EOD, next point',k:'bolt'},
+       {l:'C',t:'Turn it into dialogue: "What are you seeing from your side?"',k:'bridge'},
+       {l:'D',t:'Pivot smoothly — you always have a Plan B narrative ready',k:'crystal'}]},
+
+/* Q4 — Shuffled: D-A-B-C */
 {em:'🎬',tx:"If your work style was a Christmas movie, it would be...",
- opts:[{l:'A',t:'A Christmas Carol — you see past, present AND future',k:'crystal'},
-       {l:'B',t:'Home Alone — meticulous traps, nothing escapes your attention',k:'magnify'},
-       {l:'C',t:'Love Actually — multiple storylines that all connect beautifully',k:'bridge'},
-       {l:'D',t:'Die Hard — fast, decisive, gets the job done against all odds',k:'bolt'}]},
+ opts:[{l:'A',t:'Die Hard — fast, decisive, gets the job done',k:'bolt'},
+       {l:'B',t:'A Christmas Carol — you see past, present AND future',k:'crystal'},
+       {l:'C',t:'Home Alone — meticulous traps, nothing escapes you',k:'magnify'},
+       {l:'D',t:'Love Actually — multiple storylines that connect beautifully',k:'bridge'}]},
+
+/* Q5 — Shuffled: C-B-D-A */
 {em:'📈',tx:"PLB hits 50% share in your category. Your FIRST reaction is...",
- opts:[{l:'A',t:'"I called this 6 months ago — here\'s what happens NEXT"',k:'crystal'},
+ opts:[{l:'A',t:'"We need to reframe this as OPPORTUNITY, not crisis"',k:'bridge'},
        {l:'B',t:'"Which retailers? Which segments? Let me break it down"',k:'magnify'},
-       {l:'C',t:'"We need to reframe this as a story about OPPORTUNITY"',k:'bridge'},
-       {l:'D',t:'"OK — 3 actions for Monday morning. Go."',k:'bolt'}]},
+       {l:'C',t:'"OK — 3 actions for Monday morning. Go."',k:'bolt'},
+       {l:'D',t:'"I called this 6 months ago — here\'s what happens NEXT"',k:'crystal'}]},
+
+/* Q6 — Shuffled: A-D-B-C */
 {em:'🥂',tx:"At the Christmas party, you're most likely to be...",
  opts:[{l:'A',t:"Predicting who'll be dancing on a table by midnight",k:'crystal'},
-       {l:'B',t:'Mentally calculating if the bar tab will exceed budget',k:'magnify'},
-       {l:'C',t:'Making sure the shy new team member is part of every conversation',k:'bridge'},
-       {l:'D',t:'Running the music, organizing Secret Santa, timing the speeches',k:'bolt'}]},
+       {l:'B',t:'Running the music, organizing Secret Santa, timing speeches',k:'bolt'},
+       {l:'C',t:'Mentally calculating if the bar tab will exceed budget',k:'magnify'},
+       {l:'D',t:'Making sure the shy new team member is part of every conversation',k:'bridge'}]},
+
+/* Q7 — Shuffled: B-C-A-D */
 {em:'💻',tx:"You have 47 browser tabs open right now. They're mostly...",
- opts:[{l:'A',t:'Industry trend articles and future outlook reports',k:'crystal'},
+ opts:[{l:'A',t:'Team chat, emails, and 4 presentations for other people',k:'bridge'},
        {l:'B',t:'Circana, Kantar, Nielsen portals and 3 Excel files',k:'magnify'},
-       {l:'C',t:'Team chat, emails, and 4 presentations for other people',k:'bridge'},
+       {l:'C',t:'Industry trend articles and future outlook reports',k:'crystal'},
        {l:'D',t:'To-do lists, project trackers, and "how to automate X" tutorials',k:'bolt'}]},
+
+/* Q8 — Shuffled: C-A-D-B */
 {em:'🤔',tx:"A colleague presents an insight you disagree with. You...",
- opts:[{l:'A',t:'Let them finish, then: "What if we look at it from this angle?"',k:'crystal'},
-       {l:'B',t:'Pull up the source data and gently show where numbers diverge',k:'magnify'},
-       {l:'C',t:'Ask questions that lead them to discover the gap — Socratic style',k:'bridge'},
-       {l:'D',t:'Say "I see it differently — here\'s why" and resolve in 2 minutes',k:'bolt'}]},
+ opts:[{l:'A',t:'"What if we look at it from this angle instead?"',k:'crystal'},
+       {l:'B',t:'"I see it differently — here\'s why" — resolve in 2 min',k:'bolt'},
+       {l:'C',t:'Socratic questions that lead them to discover the gap',k:'bridge'},
+       {l:'D',t:'Pull up source data and gently show where numbers diverge',k:'magnify'}]},
+
+/* Q9 — Shuffled: D-C-B-A */
 {em:'✨',tx:"If you could have ONE I&A superpower for 2027...",
- opts:[{l:'A',t:'See every market shift 6 months before it happens',k:'crystal'},
-       {l:'B',t:'Instantly find any data point across any source in 10 seconds',k:'magnify'},
-       {l:'C',t:'Make any stakeholder understand AND act on any insight immediately',k:'bridge'},
-       {l:'D',t:'Complete any analysis in half the time with zero errors',k:'bolt'}]},
+ opts:[{l:'A',t:'Complete any analysis in half the time with zero errors',k:'bolt'},
+       {l:'B',t:'Make any stakeholder understand AND act on any insight',k:'bridge'},
+       {l:'C',t:'Instantly find any data point across any source in 10 sec',k:'magnify'},
+       {l:'D',t:'See every market shift 6 months before it happens',k:'crystal'}]},
+
+/* Q10 — Shuffled: B-D-A-C */
 {em:'🏷️',tx:"Your Workshop Elf motto for 2027 would be...",
- opts:[{l:'A',t:'"The future belongs to those who prepare for it today"',k:'crystal'},
-       {l:'B',t:'"Without data, you\'re just another elf with an opinion"',k:'magnify'},
-       {l:'C',t:'"The best insight is the one that changes someone\'s mind"',k:'bridge'},
-       {l:'D',t:'"Less talking, more doing — the toys won\'t build themselves"',k:'bolt'}]}
+ opts:[{l:'A',t:'"Without data, you\'re just another elf with an opinion"',k:'magnify'},
+       {l:'B',t:'"Less talking, more doing — the toys won\'t build themselves"',k:'bolt'},
+       {l:'C',t:'"The future belongs to those who prepare for it today"',k:'crystal'},
+       {l:'D',t:'"The best insight is the one that changes someone\'s mind"',k:'bridge'}]}
 ];
+
+
 
 /* ═══ PROFILES ═══ */
 var PROFILES = {
