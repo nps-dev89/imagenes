@@ -171,24 +171,92 @@ firebase.initializeApp({
 var db = firebase.database();
 
 /* ═══ PARTICIPANTS ═══ */
+
 var PARTICIPANTS = [
-"Agustina Musso","Alhena Salazar","Alina Adessova","Amber Smith","Ana Fernandez",
-"Anna Citro","Anna Maria Pierantozzi","Astrid Sochat","Camille Berthault","Carine Vukojevic",
-"Carene Baroni-Dewaele","Cathie Bernardin","Cathy Kermarrec","Chloe Bernard","Christopher Kuo",
-"Claudia Fox","Daniel Gonzalez Hernandez","Dijana Pemac","Donat Szabo","Doris Nueesch",
-"Dziubi Steenbergen","Elena Malakova","Elio Gkanetsos","Errol Campling","Francesca Mainardi",
-"Gail Coughtrey","Geraldine Debode","Giorgio Iannone","Giulia Monica","Gurdev Lota",
-"Hanne Bogues","Henrik Schoppe","Henry Nicholson","Irina Vodovitskaya","Isabel Ramirez",
-"Jay Cooper","Jedrzej Pedrycz","Jessica Melamed","Joyce Ploegaert","Konstantinos Koutsikos",
-"Laetitia Ferrette","Laetitia Pardessus","Lia Garagani","Loren Heer","Luisa Acevedo",
-"Maelle Branchu","Manuela Toson","Marion Courjaret Gassama","Matt Stockbridge","Matthew Miller",
-"Michelle Gibb","Mitali Parekh","Monika Borowska","Natalia Maczynska","Natalia Parasyna",
-"Nathalie Kantorowicz","Nazli Halef","Nicolas Reinke","Olga Kozyreva","Ozge Koc",
-"Pamela Forbus","Petra Michl","Pschemek Pierscinski","Sara Legori","Shantanu Mulay",
-"Silvia Vera","Sinead Kelly","Sonia Scott","Sophie Baert","Spyridon Antoniou",
-"Stefanie Bellmann","Svetlana Bryliakova","Szilvia Detki","Tilemachos Lamprou","Tiphany Yokas",
-"Tomasz Lib","Valeria Petrusenko","Victoria Law","Vito Petrosino","Youssef Hamza"
+  {name:"Agustina Musso",region:"Innovation & Strategy"},
+  {name:"Alhena Salazar",region:"UK & Ireland"},
+  {name:"Alina Adessova",region:"Eurasia"},
+  {name:"Amber Smith",region:"UK & Ireland"},
+  {name:"Ana Fernandez",region:"UK & Ireland"},
+  {name:"Anna Citro",region:"TBC"},
+  {name:"Anna Maria Pierantozzi",region:"MEU Analytics"},
+  {name:"Astrid Sochat",region:"UK & Ireland"},
+  {name:"Camille Berthault",region:"TBC"},
+  {name:"Carene Baroni-Dewaele",region:"France"},
+  {name:"Carine Vukojevic",region:"Iberia"},
+  {name:"Cathie Bernardin",region:"France"},
+  {name:"Cathy Kermarrec",region:"Innovation & Strategy"},
+  {name:"Chloe Bernard",region:"TBC"},
+  {name:"Christopher Kuo",region:"TBC"},
+  {name:"Claudia Fox",region:"UK & Ireland"},
+  {name:"Daniel Gonzalez Hernandez",region:"Innovation & Strategy"},
+  {name:"Dijana Pemac",region:"MEU Analytics"},
+  {name:"Donat Szabo",region:"TBC"},
+  {name:"Doris Nueesch",region:"TBC"},
+  {name:"Dziubi Steenbergen",region:"BNL"},
+  {name:"Elena Malakova",region:"Innovation & Strategy"},
+  {name:"Elio Gkanetsos",region:"MEU Analytics"},
+  {name:"Errol Campling",region:"MEU Analytics"},
+  {name:"Francesca Mainardi",region:"Italy"},
+  {name:"Gail Coughtrey",region:"Innovation & Strategy"},
+  {name:"Geraldine Debode",region:"BNL"},
+  {name:"Giorgio Iannone",region:"France"},
+  {name:"Giulia Monica",region:"Italy"},
+  {name:"Gurdev Lota",region:"UK & Ireland"},
+  {name:"Hanne Bogues",region:"Innovation & Strategy"},
+  {name:"Henrik Schoppe",region:"DACH"},
+  {name:"Henry Nicholson",region:"NWE & Shopper"},
+  {name:"Irina Vodovitskaya",region:"Innovation & Strategy"},
+  {name:"Isabel Ramirez",region:"Iberia"},
+  {name:"Jay Cooper",region:"Global/NA"},
+  {name:"Jedrzej Pedrycz",region:"Poland/Baltics"},
+  {name:"Jessica Melamed",region:"Global/NA"},
+  {name:"Joyce Ploegaert",region:"Innovation & Strategy"},
+  {name:"Konstantinos Koutsikos",region:"SCE"},
+  {name:"Laetitia Ferrette",region:"France"},
+  {name:"Laetitia Pardessus",region:"France"},
+  {name:"Lia Garagani",region:"SCE"},
+  {name:"Loren Heer",region:"NWE & Shopper"},
+  {name:"Luisa Acevedo",region:"Global/NA"},
+  {name:"Maelle Branchu",region:"France"},
+  {name:"Manuela Toson",region:"Italy"},
+  {name:"Marion Courjaret Gassama",region:"France"},
+  {name:"Matt Stockbridge",region:"MEU Analytics"},
+  {name:"Matthew Miller",region:"Innovation & Strategy"},
+  {name:"Michelle Gibb",region:"Global/NA"},
+  {name:"Mitali Parekh",region:"UK & Ireland"},
+  {name:"Monika Borowska",region:"SCE"},
+  {name:"Natalia Maczynska",region:"Poland/Baltics"},
+  {name:"Natalia Parasyna",region:"CEE"},
+  {name:"Nathalie Kantorowicz",region:"UK & Ireland"},
+  {name:"Nazli Halef",region:"Turkey"},
+  {name:"Nico Pugni",region:"Iberia"},
+  {name:"Nicolas Reinke",region:"Innovation & Strategy"},
+  {name:"Olga Kozyreva",region:"MEU Analytics"},
+  {name:"Ozge Koc",region:"TBC"},
+  {name:"Pamela Forbus",region:"Global/NA"},
+  {name:"Petra Michl",region:"DACH"},
+  {name:"Pschemek Pierscinski",region:"DACH"},
+  {name:"Sara Legori",region:"Italy"},
+  {name:"Shantanu Mulay",region:"Global/NA"},
+  {name:"Silvia Vera",region:"Innovation & Strategy"},
+  {name:"Sinead Kelly",region:"UK & Ireland"},
+  {name:"Sonia Scott",region:"Global/NA"},
+  {name:"Sophie Baert",region:"BNL"},
+  {name:"Spyridon Antoniou",region:"Innovation & Strategy"},
+  {name:"Stefanie Bellmann",region:"DACH"},
+  {name:"Svetlana Bryliakova",region:"CZ/SK"},
+  {name:"Szilvia Detki",region:"MEU Analytics"},
+  {name:"Tilemachos Lamprou",region:"UK & Ireland"},
+  {name:"Tiphany Yokas",region:"Innovation & Strategy"},
+  {name:"Tomasz Lib",region:"Poland/Baltics"},
+  {name:"Valeria Petrusenko",region:"Nordics"},
+  {name:"Victoria Law",region:"UK & Ireland"},
+  {name:"Vito Petrosino",region:"MEU Leadership"},
+  {name:"Youssef Hamza",region:"MEU Analytics"}
 ];
+
+
 
 /* ═══ QUESTIONS ═══ */
 var QS = [
@@ -293,6 +361,8 @@ el.offsetHeight;el.style.animation='fi .5s ease'}
 
 /* ═══ JOIN SCREEN LOGIC ═══ */
 var selName = null;
+var selRegion = 'I&A';
+
 var listEl = document.getElementById('namelist');
 var searchEl = document.getElementById('search');
 var joinBtn = document.getElementById('joinbtn');
@@ -300,8 +370,12 @@ var joinBtn = document.getElementById('joinbtn');
 function renderNames(filter){
     listEl.innerHTML='';
     var f=filter?filter.toLowerCase():'';
-    PARTICIPANTS.forEach(function(n){
-        if(f && n.toLowerCase().indexOf(f)===-1) return;
+// NUEVO:
+PARTICIPANTS.forEach(function(p){
+    if(f && p.name.toLowerCase().indexOf(f)===-1) return;
+    var d=document.createElement('div');d.className='ni'+(p.name===selName?' sel':'');
+    d.textContent=p.name;
+    d.onclick=function(){selName=p.name;selRegion=p.region;renderNames(searchEl.value);joinBtn.disabled=false};
         var d=document.createElement('div');d.className='ni'+(n===selName?' sel':'');
         d.textContent=n;
         d.onclick=function(){selName=n;renderNames(searchEl.value);joinBtn.disabled=false};
@@ -315,7 +389,7 @@ joinBtn.addEventListener('click',function(){
     if(!selName) return;
     myName=selName;
     myId=myName.replace(/[^a-zA-Z0-9]/g,'_');
-    db.ref('players/'+myId).set({name:myName,region:'I&A',joined:Date.now(),scores:{crystal:0,magnify:0,bridge:0,bolt:0}});
+    db.ref('players/'+myId).set({name:myName,region:selRegion,joined:Date.now(),scores:{crystal:0,magnify:0,bridge:0,bolt:0}});
     document.getElementById('pname').textContent=myName.split(' ')[0];
     show('s-lobby');
     listenForGame();
