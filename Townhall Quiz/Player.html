@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🧝 Elf Workshop Quiz</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#D4A843;--red:#C41E3A;--green:#1B5E20;--cream:#FDF5E6;--dark:#0A0510;--ff:'Mountains of Christmas',cursive;--fb:'Inter',sans-serif;--rad:14px}
+body{font-family:var(--fb);background:var(--dark);color:var(--cream);min-height:100vh;min-height:100dvh;overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sf{position:absolute;top:-10px;color:#fff;opacity:.5;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{0%{transform:translateY(-10px) rotate(0)}100%{transform:translateY(105vh) rotate(360deg)}}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:20px 16px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* === SCREENS === */
+.scr{display:none;width:100%;text-align:center;animation:fi .5s ease}
+.scr.on{display:flex;flex-direction:column;align-items:center}
+@keyframes fi{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+
+/* === TYPOGRAPHY === */
+h1{font-family:var(--ff);font-size:clamp(1.6rem,5vw,2.2rem);color:var(--gold);line-height:1.2;margin-bottom:8px}
+h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);margin-bottom:8px}
+.sub{font-size:.92rem;color:rgba(253,245,230,.6);max-width:340px;margin:0 auto 20px;line-height:1.5}
+
+/* === JOIN SCREEN === */
+.sbox{width:100%;padding:14px 16px;border-radius:var(--rad);border:1px solid rgba(212,168,67,.25);background:rgba(255,255,255,.06);color:var(--cream);font-size:1rem;outline:none;margin-bottom:10px}
+.sbox:focus{border-color:var(--gold)}
+.sbox::placeholder{color:rgba(253,245,230,.3)}
+.nlist{width:100%;max-height:220px;overflow-y:auto;border-radius:var(--rad);border:1px solid rgba(212,168,67,.12);margin-bottom:14px;background:rgba(255,255,255,.03)}
+.ni{padding:12px 16px;cursor:pointer;font-size:.9rem;border-bottom:1px solid rgba(255,255,255,.04);transition:all .2s}
+.ni:hover,.ni.sel{background:rgba(212,168,67,.12);color:var(--gold)}
+.ni.sel{font-weight:700;border-left:3px solid var(--gold)}
+.nlist::-webkit-scrollbar{width:4px}
+.nlist::-webkit-scrollbar-thumb{background:rgba(212,168,67,.3);border-radius:2px}
+
+/* === BUTTONS === */
+.bg{width:100%;padding:16px;font-family:var(--ff);font-size:1.2rem;color:var(--dark);background:linear-gradient(135deg,var(--gold),#E8C860);border:none;border-radius:50px;cursor:pointer;box-shadow:0 4px 20px rgba(212,168,67,.3);transition:all .3s}
+.bg:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,168,67,.5)}
+.bg:disabled{opacity:.35;cursor:default}
+
+/* === LOBBY === */
+.lob{font-size:1.1rem;color:rgba(253,245,230,.6);margin:20px 0}
+.pulse{animation:pu 2s ease infinite}
+@keyframes pu{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+
+/* === QUESTION === */
+.qbadge{display:inline-block;padding:5px 14px;border-radius:50px;background:rgba(212,168,67,.1);border:1px solid rgba(212,168,67,.2);font-size:.78rem;font-weight:700;color:var(--gold);letter-spacing:1px;margin-bottom:14px}
+.qem{font-size:2.2rem;margin-bottom:8px}
+.qtx{font-family:var(--ff);font-size:clamp(1rem,3.5vw,1.3rem);color:var(--gold);line-height:1.4;margin-bottom:20px;padding:0 4px}
+.opts{display:flex;flex-direction:column;gap:9px;width:100%}
+.opt{display:flex;align-items:center;gap:11px;padding:13px 14px;width:100%;text-align:left;background:rgba(253,245,230,.03);border:1.5px solid rgba(212,168,67,.12);border-radius:11px;cursor:pointer;color:var(--cream);font-size:.88rem;line-height:1.4;transition:all .25s}
+.opt:active{transform:scale(.97)}
+.opt.ch{border-color:var(--gold);background:rgba(212,168,67,.14)}
+.opt.ch .ol{background:var(--gold);color:var(--dark)}
+.opt.lock{pointer-events:none;opacity:.5}
+.opt.ch.lock{opacity:1}
+.ol{display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;border-radius:50%;background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.2);font-weight:700;font-size:.78rem;color:var(--gold);flex-shrink:0;transition:all .3s}
+
+/* === WAIT / RESULT === */
+.wt{font-size:3.5rem;margin-bottom:10px}
+.orb{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(212,168,67,.4),rgba(196,30,58,.3),rgba(27,94,32,.3));animation:og 2s ease infinite alternate;box-shadow:0 0 50px rgba(212,168,67,.3);display:flex;align-items:center;justify-content:center;font-size:2.8rem;margin:0 auto 16px}
+@keyframes og{0%{box-shadow:0 0 40px rgba(212,168,67,.3);transform:scale(1)}100%{box-shadow:0 0 70px rgba(212,168,67,.5);transform:scale(1.1)}}
+
+/* === RESULT CARD === */
+.ri{font-size:4rem;margin-bottom:6px}
+.rl{font-size:.72rem;text-transform:uppercase;letter-spacing:3px;color:rgba(253,245,230,.4);margin-bottom:2px}
+.rn{font-family:var(--ff);font-size:clamp(1.5rem,5vw,2rem);color:var(--gold);margin-bottom:2px}
+.rst{font-family:var(--ff);font-size:1rem;color:rgba(253,245,230,.55);margin-bottom:14px}
+.rmo{font-family:var(--ff);font-size:.95rem;color:var(--gold);font-style:italic;padding:12px;border-left:3px solid rgba(212,168,67,.3);margin:0 0 16px;text-align:left;background:rgba(212,168,67,.03);border-radius:0 var(--rad) var(--rad) 0}
+.rbody{background:rgba(255,255,255,.03);border:1px solid rgba(212,168,67,.1);border-radius:var(--rad);padding:18px 14px;text-align:left;width:100%;margin-bottom:14px}
+.rsh{font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin:14px 0 5px}
+.rsh:first-child{margin-top:0}
+.rtx{font-size:.85rem;line-height:1.5;color:rgba(253,245,230,.7)}
+.sbr{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.sbl{min-width:80px;font-size:.72rem;color:rgba(253,245,230,.45);text-align:right}
+.sbbg{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.sbf{height:100%;border-radius:3px;width:0%;transition:width 1.2s cubic-bezier(.25,0,.1,1)}
+.sbf.crystal{background:linear-gradient(90deg,#7B68EE,#9B59B6)}
+.sbf.magnify{background:linear-gradient(90deg,#2196F3,#03A9F4)}
+.sbf.bridge{background:linear-gradient(90deg,#4CAF50,#8BC34A)}
+.sbf.bolt{background:linear-gradient(90deg,#FF9800,#FFC107)}
+.sbc{min-width:24px;font-size:.72rem;font-weight:700;color:rgba(253,245,230,.4)}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="app">
+
+<!-- JOIN SCREEN -->
+<div class="scr on" id="s-join">
+    <div style="font-size:3.5rem;margin-bottom:12px">🧝‍♂️</div>
+    <h1>The Elf Workshop Quiz</h1>
+    <p class="sub">Find your name and discover what kind of Workshop Elf you really are...</p>
+    <input class="sbox" id="search" type="text" placeholder="🔍 Search your name...">
+    <div class="nlist" id="namelist"></div>
+    <button class="bg" id="joinbtn" disabled>Enter the Workshop 🚪</button>
+</div>
+
+<!-- LOBBY SCREEN -->
+<div class="scr" id="s-lobby">
+    <div style="font-size:3.5rem;margin-bottom:12px">✨</div>
+    <h2>Welcome, <span id="pname"></span>!</h2>
+    <p class="sub">You're in the Workshop. The Quiz Master will start the first question soon...</p>
+    <div class="lob pulse">🎄 Waiting for host to begin... 🎄</div>
+    <div class="sub" id="lobby-count"></div>
+</div>
+
+<!-- QUESTION SCREEN -->
+<div class="scr" id="s-question">
+    <div class="qbadge" id="qbadge">QUESTION 1 / 10</div>
+    <div class="qem" id="qem"></div>
+    <div class="qtx" id="qtx"></div>
+    <div class="opts" id="opts"></div>
+</div>
+
+<!-- ANSWERED / WAIT SCREEN -->
+<div class="scr" id="s-wait">
+    <div class="wt">🔒</div>
+    <h2>Answer Locked! ✨</h2>
+    <p class="sub">Waiting for the Quiz Master to reveal and move to the next question...</p>
+</div>
+
+<!-- CALCULATING SCREEN -->
+<div class="scr" id="s-calc">
+    <div class="orb">🔮</div>
+    <h2 class="pulse">The Workshop is reading your Elf soul...</h2>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="scr" id="s-result">
+    <div class="ri" id="ri"></div>
+    <div class="rl">You are...</div>
+    <div class="rn" id="rn"></div>
+    <div class="rst" id="rsts"></div>
+    <div class="rmo" id="rmo"></div>
+    <div class="rbody">
+        <div class="rsh">Your Superpower</div>
+        <div class="rtx" id="r-sp"></div>
+        <div class="rsh">Your Style</div>
+        <div class="rtx" id="r-st"></div>
+        <div class="rsh">Your Blind Spot</div>
+        <div class="rtx" id="r-bs"></div>
+        <div class="rsh">Christmas Spirit 🎄</div>
+        <div class="rtx" id="r-xs"></div>
+        <div class="rsh">Your Elf DNA</div>
+        <div id="r-bars"></div>
+    </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ============================================
+     PART 2: JAVASCRIPT — PASTE BELOW THIS LINE
+     ============================================ -->
+<script>
+/* ═══ FIREBASE CONFIG ═══ */
+firebase.initializeApp({
+    apiKey:"AIzaSyAuhDNlTBCGwJ1x0KS08hzhmQ6LQ0CZ1Lg",
+    authDomain:"elfworkshopquiz.firebaseapp.com",
+    databaseURL:"https://elfworkshopquiz-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId:"elfworkshopquiz",
+    storageBucket:"elfworkshopquiz.firebasestorage.app",
+    messagingSenderId:"1094944560475",
+    appId:"1:1094944560475:web:610c67c98452dfd7dff67e"
+});
+var db = firebase.database();
+
+/* ═══ PARTICIPANTS ═══ */
+var PARTICIPANTS = [
+"Agustina Musso","Alhena Salazar","Alina Adessova","Amber Smith","Ana Fernandez",
+"Anna Citro","Anna Maria Pierantozzi","Astrid Sochat","Camille Berthault","Carine Vukojevic",
+"Carene Baroni-Dewaele","Cathie Bernardin","Cathy Kermarrec","Chloe Bernard","Christopher Kuo",
+"Claudia Fox","Daniel Gonzalez Hernandez","Dijana Pemac","Donat Szabo","Doris Nueesch",
+"Dziubi Steenbergen","Elena Malakova","Elio Gkanetsos","Errol Campling","Francesca Mainardi",
+"Gail Coughtrey","Geraldine Debode","Giorgio Iannone","Giulia Monica","Gurdev Lota",
+"Hanne Bogues","Henrik Schoppe","Henry Nicholson","Irina Vodovitskaya","Isabel Ramirez",
+"Jay Cooper","Jedrzej Pedrycz","Jessica Melamed","Joyce Ploegaert","Konstantinos Koutsikos",
+"Laetitia Ferrette","Laetitia Pardessus","Lia Garagani","Loren Heer","Luisa Acevedo",
+"Maelle Branchu","Manuela Toson","Marion Courjaret Gassama","Matt Stockbridge","Matthew Miller",
+"Michelle Gibb","Mitali Parekh","Monika Borowska","Natalia Maczynska","Natalia Parasyna",
+"Nathalie Kantorowicz","Nazli Halef","Nicolas Reinke","Olga Kozyreva","Ozge Koc",
+"Pamela Forbus","Petra Michl","Pschemek Pierscinski","Sara Legori","Shantanu Mulay",
+"Silvia Vera","Sinead Kelly","Sonia Scott","Sophie Baert","Spyridon Antoniou",
+"Stefanie Bellmann","Svetlana Bryliakova","Szilvia Detki","Tilemachos Lamprou","Tiphany Yokas",
+"Tomasz Lib","Valeria Petrusenko","Victoria Law","Vito Petrosino","Youssef Hamza"
+];
+
+/* ═══ QUESTIONS ═══ */
+var QS = [
+{em:'⏰',tx:"It's 5pm on Friday. A 'super urgent' data request arrives. You...",
+ opts:[{l:'A',t:'Already had a draft ready — you saw this coming on Wednesday',k:'crystal'},
+       {l:'B',t:'Open the source file and start cross-checking every number',k:'magnify'},
+       {l:'C',t:'Call the requester first: "What decision does this need to support?"',k:'bridge'},
+       {l:'D',t:'Fire up Excel, smash it out in 20 minutes, send, close laptop',k:'bolt'}]},
+{em:'🎁',tx:"Your dream Christmas gift from the I&A Workshop would be...",
+ opts:[{l:'A',t:'A crystal ball that shows market trends 6 months ahead',k:'crystal'},
+       {l:'B',t:'An unlimited data license with 10 years of history across all sources',k:'magnify'},
+       {l:'C',t:'A team retreat where everyone shares their proudest 2026 moment',k:'bridge'},
+       {l:'D',t:'A magic wand that auto-generates all decks and presentations',k:'bolt'}]},
+{em:'📊',tx:"You're in a retailer meeting and the data contradicts your story. You...",
+ opts:[{l:'A',t:'Pivot smoothly — you always have a Plan B narrative ready',k:'crystal'},
+       {l:'B',t:'Ask for 2 minutes to verify which number is correct',k:'magnify'},
+       {l:'C',t:'Turn it into dialogue: "Interesting — what are you seeing from your side?"',k:'bridge'},
+       {l:'D',t:'Acknowledge it, commit to follow-up by EOD, move to next point',k:'bolt'}]},
+{em:'🎬',tx:"If your work style was a Christmas movie, it would be...",
+ opts:[{l:'A',t:'A Christmas Carol — you see past, present AND future',k:'crystal'},
+       {l:'B',t:'Home Alone — meticulous traps, nothing escapes your attention',k:'magnify'},
+       {l:'C',t:'Love Actually — multiple storylines that all connect beautifully',k:'bridge'},
+       {l:'D',t:'Die Hard — fast, decisive, gets the job done against all odds',k:'bolt'}]},
+{em:'📈',tx:"PLB hits 50% share in your category. Your FIRST reaction is...",
+ opts:[{l:'A',t:'"I called this 6 months ago — here\'s what happens NEXT"',k:'crystal'},
+       {l:'B',t:'"Which retailers? Which segments? Let me break it down"',k:'magnify'},
+       {l:'C',t:'"We need to reframe this as a story about OPPORTUNITY"',k:'bridge'},
+       {l:'D',t:'"OK — 3 actions for Monday morning. Go."',k:'bolt'}]},
+{em:'🥂',tx:"At the Christmas party, you're most likely to be...",
+ opts:[{l:'A',t:"Predicting who'll be dancing on a table by midnight",k:'crystal'},
+       {l:'B',t:'Mentally calculating if the bar tab will exceed budget',k:'magnify'},
+       {l:'C',t:'Making sure the shy new team member is part of every conversation',k:'bridge'},
+       {l:'D',t:'Running the music, organizing Secret Santa, timing the speeches',k:'bolt'}]},
+{em:'💻',tx:"You have 47 browser tabs open right now. They're mostly...",
+ opts:[{l:'A',t:'Industry trend articles and future outlook reports',k:'crystal'},
+       {l:'B',t:'Circana, Kantar, Nielsen portals and 3 Excel files',k:'magnify'},
+       {l:'C',t:'Team chat, emails, and 4 presentations for other people',k:'bridge'},
+       {l:'D',t:'To-do lists, project trackers, and "how to automate X" tutorials',k:'bolt'}]},
+{em:'🤔',tx:"A colleague presents an insight you disagree with. You...",
+ opts:[{l:'A',t:'Let them finish, then: "What if we look at it from this angle?"',k:'crystal'},
+       {l:'B',t:'Pull up the source data and gently show where numbers diverge',k:'magnify'},
+       {l:'C',t:'Ask questions that lead them to discover the gap — Socratic style',k:'bridge'},
+       {l:'D',t:'Say "I see it differently — here\'s why" and resolve in 2 minutes',k:'bolt'}]},
+{em:'✨',tx:"If you could have ONE I&A superpower for 2027...",
+ opts:[{l:'A',t:'See every market shift 6 months before it happens',k:'crystal'},
+       {l:'B',t:'Instantly find any data point across any source in 10 seconds',k:'magnify'},
+       {l:'C',t:'Make any stakeholder understand AND act on any insight immediately',k:'bridge'},
+       {l:'D',t:'Complete any analysis in half the time with zero errors',k:'bolt'}]},
+{em:'🏷️',tx:"Your Workshop Elf motto for 2027 would be...",
+ opts:[{l:'A',t:'"The future belongs to those who prepare for it today"',k:'crystal'},
+       {l:'B',t:'"Without data, you\'re just another elf with an opinion"',k:'magnify'},
+       {l:'C',t:'"The best insight is the one that changes someone\'s mind"',k:'bridge'},
+       {l:'D',t:'"Less talking, more doing — the toys won\'t build themselves"',k:'bolt'}]}
+];
+
+/* ═══ PROFILES ═══ */
+var PROFILES = {
+crystal:{icon:'🔮',name:'The Crystal Ball Elf',sub:'"The Visionary"',
+  motto:'"The best way to predict the future is to create it"',
+  sp:'You see patterns before they become trends. While others react to today, you\'re mapping tomorrow.',
+  st:'You start with "What if..." and "In 6 months, this means...". You called the PLB wave before anyone blinked.',
+  bs:'Sometimes so focused on the horizon you miss what\'s right in front of you.',
+  xs:'Already bought gifts in October. Has a spreadsheet for 2027 holiday plans. Predicted the ugly sweater. Was right.'},
+magnify:{icon:'🔍',name:'The Magnifying Glass Elf',sub:'"The Detective"',
+  motto:'"In God we trust. All others must bring data."',
+  sp:'You find the number that doesn\'t add up — every single time. When you say "data supports this," people trust it.',
+  st:'You start with "Let me check the source" and "What\'s the base size?". You catch the mix effect everyone else misses.',
+  bs:'Can get lost in details and miss the forest for the trees. Sometimes "directionally correct" is enough.',
+  xs:'Counts exactly how many lights fit on the tree. Knows the optimal cookie-to-guest ratio.'},
+bridge:{icon:'🌉',name:'The Bridge Elf',sub:'"The Connector"',
+  motto:'"The best insight is the one that changes someone\'s mind"',
+  sp:'You make anyone understand and act on any insight. Your storytelling turns spreadsheets into strategies.',
+  st:'You start with "The story here is..." and know which framing lands with Marketing vs Commercial vs Leadership.',
+  bs:'Sometimes you prioritize consensus over uncomfortable truths.',
+  xs:'Makes sure everyone has a drink and feels included. The human glue of every party.'},
+bolt:{icon:'⚡',name:'The Lightning Elf',sub:'"The Executor"',
+  motto:'"Less talking, more doing — the toys won\'t build themselves"',
+  sp:'You turn any brief into a deliverable in record time. While others debate methodology, you\'ve built the first draft.',
+  st:'You start with "What do we do Monday?" and "Who owns the action?". Your to-do list is a weapon.',
+  bs:'Speed can sacrifice depth. Sometimes slowing down IS the fastest path.',
+  xs:'Organized the Secret Santa, booked the restaurant, made the playlist. By November 1st.'}
+};
+
+/* ═══ STATE ═══ */
+var myName = null;
+var myId = null;
+var scores = {crystal:0,magnify:0,bridge:0,bolt:0};
+var answered = false;
+
+/* ═══ SNOW ═══ */
+(function(){var c=document.getElementById('snow');var f='❄❅❆✦·'.split('');
+for(var i=0;i<30;i++){var s=document.createElement('span');s.className='sf';
+s.textContent=f[Math.floor(Math.random()*f.length)];
+s.style.left=Math.random()*100+'%';s.style.fontSize=(.4+Math.random()*.8)+'rem';
+s.style.opacity=(.2+Math.random()*.4);s.style.animationDuration=(5+Math.random()*10)+'s';
+s.style.animationDelay='-'+(Math.random()*10)+'s';c.appendChild(s)}})();
+
+/* ═══ SCREEN SWITCH ═══ */
+function show(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on')});
+var el=document.getElementById(id);el.classList.add('on');el.style.animation='none';
+el.offsetHeight;el.style.animation='fi .5s ease'}
+
+/* ═══ JOIN SCREEN LOGIC ═══ */
+var selName = null;
+var listEl = document.getElementById('namelist');
+var searchEl = document.getElementById('search');
+var joinBtn = document.getElementById('joinbtn');
+
+function renderNames(filter){
+    listEl.innerHTML='';
+    var f=filter?filter.toLowerCase():'';
+    PARTICIPANTS.forEach(function(n){
+        if(f && n.toLowerCase().indexOf(f)===-1) return;
+        var d=document.createElement('div');d.className='ni'+(n===selName?' sel':'');
+        d.textContent=n;
+        d.onclick=function(){selName=n;renderNames(searchEl.value);joinBtn.disabled=false};
+        listEl.appendChild(d);
+    });
+}
+renderNames('');
+searchEl.addEventListener('input',function(){selName=null;joinBtn.disabled=true;renderNames(this.value)});
+
+joinBtn.addEventListener('click',function(){
+    if(!selName) return;
+    myName=selName;
+    myId=myName.replace(/[^a-zA-Z0-9]/g,'_');
+    db.ref('players/'+myId).set({name:myName,region:'I&A',joined:Date.now(),scores:{crystal:0,magnify:0,bridge:0,bolt:0}});
+    document.getElementById('pname').textContent=myName.split(' ')[0];
+    show('s-lobby');
+    listenForGame();
+});
+
+/* ═══ LISTEN FOR HOST COMMANDS ═══ */
+function listenForGame(){
+    // Listen for current question
+    db.ref('game/currentQ').on('value',function(snap){
+        var q=snap.val();
+        if(q===null || q===-1) return;
+        if(q==='reveal'){
+            show('s-calc');
+            setTimeout(function(){showResult()},3000);
+            return;
+        }
+        answered=false;
+        renderQuestion(q);
+        show('s-question');
+    });
+
+    // Listen for player count in lobby
+    db.ref('players').on('value',function(snap){
+        var cnt=snap.numChildren();
+        var el=document.getElementById('lobby-count');
+        if(el) el.textContent='🧝 '+cnt+' elves in the Workshop';
+    });
+}
+
+/* ═══ RENDER QUESTION ═══ */
+function renderQuestion(idx){
+    var q=QS[idx];
+    document.getElementById('qbadge').textContent='QUESTION '+(idx+1)+' / '+QS.length;
+    document.getElementById('qem').textContent=q.em;
+    document.getElementById('qtx').textContent=q.tx;
+    var optsEl=document.getElementById('opts');
+    optsEl.innerHTML='';
+    q.opts.forEach(function(o){
+        var btn=document.createElement('button');btn.className='opt';
+        btn.innerHTML='<span class="ol">'+o.l+'</span><span>'+o.t+'</span>';
+        btn.addEventListener('click',function(){
+            if(answered) return;
+            answered=true;
+            // Visual
+            optsEl.querySelectorAll('.opt').forEach(function(b){b.classList.add('lock')});
+            btn.classList.add('ch');
+            // Score locally
+            scores[o.k]++;
+            // Send to Firebase
+            db.ref('players/'+myId+'/scores').set(scores);
+            db.ref('answers/q'+idx+'/'+myId).set({name:myName,answer:o.l,type:o.k});
+            // Go to wait
+            setTimeout(function(){show('s-wait')},600);
+        });
+        optsEl.appendChild(btn);
+    });
+}
+
+/* ═══ SHOW RESULT ═══ */
+function showResult(){
+    var maxK='crystal',maxV=0;
+    var types=['crystal','magnify','bridge','bolt'];
+    types.forEach(function(t){if(scores[t]>maxV){maxV=scores[t];maxK=t}});
+    var p=PROFILES[maxK];
+    document.getElementById('ri').textContent=p.icon;
+    document.getElementById('rn').textContent=p.name;
+    document.getElementById('rsts').textContent=p.sub;
+    document.getElementById('rmo').textContent=p.motto;
+    document.getElementById('r-sp').textContent=p.sp;
+    document.getElementById('r-st').textContent=p.st;
+    document.getElementById('r-bs').textContent=p.bs;
+    document.getElementById('r-xs').textContent=p.xs;
+    // Bars
+    var labels={crystal:'🔮 Visionary',magnify:'🔍 Detective',bridge:'🌉 Connector',bolt:'⚡ Executor'};
+    var barsEl=document.getElementById('r-bars');barsEl.innerHTML='';
+    types.forEach(function(t){
+        var row=document.createElement('div');row.className='sbr';
+        row.innerHTML='<span class="sbl">'+labels[t]+'</span><div class="sbbg"><div class="sbf '+t+'" id="pb-'+t+'"></div></div><span class="sbc">'+scores[t]+'/10</span>';
+        barsEl.appendChild(row);
+    });
+    // Update Firebase with final type
+    db.ref('players/'+myId+'/type').set(maxK);
+    db.ref('players/'+myId+'/typeName').set(p.name);
+    show('s-result');
+    // Animate bars
+    setTimeout(function(){
+        types.forEach(function(t){var b=document.getElementById('pb-'+t);if(b)b.style.width=(scores[t]/10*100)+'%'});
+    },300);
+}
+</script>
+</body>
+</html>
