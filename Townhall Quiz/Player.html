@@ -15,7 +15,9 @@ body{font-family:var(--fb);background:var(--dark);color:var(--cream);min-height:
 .snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .sf{position:absolute;top:-10px;color:#fff;opacity:.5;animation:fall linear infinite;pointer-events:none}
 @keyframes fall{0%{transform:translateY(-10px) rotate(0)}100%{transform:translateY(105vh) rotate(360deg)}}
-.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:30px 24px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,5,16,.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-left:1px solid rgba(212,168,67,.1);border-right:1px solid rgba(212,168,67,.1);box-shadow:0 0 60px rgba(0,0,0,.5)}
+.app{position:relative;z-index:1;max-width:460px;margin:20px auto;padding:36px 28px;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10, 5, 16, 0.411);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(16px);border-radius:24px;border:1.5px solid rgba(212,168,67,.2);box-shadow:0 0 80px rgba(0,0,0,.4),0 0 40px rgba(212,168,67,.06),inset 0 1px 0 rgba(255,255,255,.05)}
+.app::before{content:'';position:absolute;top:-1px;left:40px;right:40px;height:1px;background:linear-gradient(90deg,transparent,rgba(212,168,67,.4),transparent);border-radius:50%;z-index:0}
+.app::after{content:'';position:absolute;bottom:-1px;left:40px;right:40px;height:1px;background:linear-gradient(90deg,transparent,rgba(212,168,67,.2),transparent);border-radius:50%;z-index:0}
 
 /* === SCREENS === */
 .scr{display:none;width:100%;text-align:center;animation:fi .5s ease}
@@ -28,10 +30,10 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
 .sub{font-size:.92rem;color:rgba(253,245,230,.6);max-width:340px;margin:0 auto 20px;line-height:1.5}
 
 /* === JOIN SCREEN === */
-.sbox{width:100%;padding:14px 16px;border-radius:var(--rad);border:1px solid rgba(212,168,67,.25);background:rgba(255,255,255,.06);color:var(--cream);font-size:1rem;outline:none;margin-bottom:10px}
+.sbox{width:100%;padding:14px 18px;border-radius:50px;border:1px solid rgba(212,168,67,.2);background:rgba(0,0,0,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--cream);font-size:1rem;outline:none;margin-bottom:12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.2)}
 .sbox:focus{border-color:var(--gold)}
 .sbox::placeholder{color:rgba(253,245,230,.3)}
-.nlist{width:100%;max-height:220px;overflow-y:auto;border-radius:var(--rad);border:1px solid rgba(212,168,67,.12);margin-bottom:14px;background:rgba(255,255,255,.03)}
+.nlist{width:100%;max-height:220px;overflow-y:auto;border-radius:16px;border:1px solid rgba(212,168,67,.15);margin-bottom:14px;background:rgba(0,0,0,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .ni{padding:12px 16px;cursor:pointer;font-size:.9rem;border-bottom:1px solid rgba(255,255,255,.04);transition:all .2s}
 .ni:hover,.ni.sel{background:rgba(212,168,67,.12);color:var(--gold)}
 .ni.sel{font-weight:700;border-left:3px solid var(--gold)}
@@ -53,7 +55,7 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
 .qem{font-size:2.2rem;margin-bottom:8px}
 .qtx{font-family:var(--ff);font-size:clamp(1rem,3.5vw,1.3rem);color:var(--gold);line-height:1.4;margin-bottom:20px;padding:0 4px}
 .opts{display:flex;flex-direction:column;gap:9px;width:100%}
-.opt{display:flex;align-items:center;gap:11px;padding:13px 14px;width:100%;text-align:left;background:rgba(253,245,230,.03);border:1.5px solid rgba(212,168,67,.12);border-radius:11px;cursor:pointer;color:var(--cream);font-size:.88rem;line-height:1.4;transition:all .25s}
+.opt{display:flex;align-items:center;gap:11px;padding:14px 16px;width:100%;text-align:left;background:rgba(0,0,0,.2);border:1.5px solid rgba(212,168,67,.1);border-radius:14px;cursor:pointer;color:var(--cream);font-size:.88rem;line-height:1.4;transition:all .25s;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .opt:active{transform:scale(.97)}
 .opt.ch{border-color:var(--gold);background:rgba(212,168,67,.14)}
 .opt.ch .ol{background:var(--gold);color:var(--dark)}
@@ -72,7 +74,7 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
 .rn{font-family:var(--ff);font-size:clamp(1.5rem,5vw,2rem);color:var(--gold);margin-bottom:2px}
 .rst{font-family:var(--ff);font-size:1rem;color:rgba(253,245,230,.55);margin-bottom:14px}
 .rmo{font-family:var(--ff);font-size:.95rem;color:var(--gold);font-style:italic;padding:12px;border-left:3px solid rgba(212,168,67,.3);margin:0 0 16px;text-align:left;background:rgba(212,168,67,.03);border-radius:0 var(--rad) var(--rad) 0}
-.rbody{background:rgba(255,255,255,.03);border:1px solid rgba(212,168,67,.1);border-radius:var(--rad);padding:18px 14px;text-align:left;width:100%;margin-bottom:14px}
+.rbody{background:rgba(0,0,0,.2);border:1px solid rgba(212,168,67,.15);border-radius:18px;padding:20px 16px;text-align:left;width:100%;margin-bottom:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rsh{font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin:14px 0 5px}
 .rsh:first-child{margin-top:0}
 .rtx{font-size:.85rem;line-height:1.5;color:rgba(253,245,230,.7)}
@@ -85,6 +87,26 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
 .sbf.bridge{background:linear-gradient(90deg,#4CAF50,#8BC34A)}
 .sbf.bolt{background:linear-gradient(90deg,#FF9800,#FFC107)}
 .sbc{min-width:24px;font-size:.72rem;font-weight:700;color:rgba(253,245,230,.4)}
+
+/* ═══ ELF DNA BAR ═══ */
+.qz-dna{width:100%;margin:var(--space-sm) 0 var(--space-md)}
+.qz-dna-title{font-weight:700;font-size:var(--fs-tiny);text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin-bottom:6px}
+.qz-dna-bar{display:flex;height:14px;border-radius:50px;overflow:hidden;background:rgba(255,255,255,.06);margin-bottom:8px}
+.qz-dna-seg{height:100%;transition:width .8s ease;min-width:0}
+.qz-dna-seg.qz-dn-crystal{background:#9B59B6}
+.qz-dna-seg.qz-dn-magnify{background:#2196F3}
+.qz-dna-seg.qz-dn-bridge{background:#4CAF50}
+.qz-dna-seg.qz-dn-bolt{background:#FF9800}
+.qz-dna-labels{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qz-dna-lbl{display:flex;align-items:center;gap:4px;font-size:var(--fs-tiny);color:rgba(253,245,230,.5)}
+.qz-dna-lbl strong{color:rgba(253,245,230,.8)}
+.qz-dna-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.qz-tier-badge{display:inline-flex;padding:4px 14px;border-radius:50px;font-size:var(--fs-tiny);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:var(--space-xs)}
+.qz-tier-pure{background:linear-gradient(135deg,rgba(212,168,67,.25),rgba(212,168,67,.1));color:var(--gold);border:1px solid rgba(212,168,67,.3)}
+.qz-tier-strong{background:rgba(255,255,255,.08);color:rgba(253,245,230,.7);border:1px solid rgba(255,255,255,.12)}
+.qz-tier-balanced{background:rgba(255,255,255,.05);color:rgba(253,245,230,.5);border:1px solid rgba(255,255,255,.08)}
+
+
 </style>
 </head>
 <body>
@@ -312,33 +334,223 @@ var QS = [
        {l:'D',t:'"Less talking, more doing — the toys won\'t build themselves"',k:'bolt'}]}
 ];
 
-/* ═══ PROFILES ═══ */
-var PROFILES = {
-crystal:{icon:'🔮',name:'The Crystal Ball Elf',sub:'"The Visionary"',
-  motto:'"The best way to predict the future is to create it"',
-  sp:'You see patterns before they become trends. While others react to today, you\'re mapping tomorrow.',
-  st:'You start with "What if..." and "In 6 months, this means...". You called the PLB wave before anyone blinked.',
-  bs:'Sometimes so focused on the horizon you miss what\'s right in front of you.',
-  xs:'Already bought gifts in October. Has a spreadsheet for 2027 holiday plans. Predicted the ugly sweater. Was right.'},
-magnify:{icon:'🔍',name:'The Magnifying Glass Elf',sub:'"The Detective"',
-  motto:'"In God we trust. All others must bring data."',
-  sp:'You find the number that doesn\'t add up — every single time. When you say "data supports this," people trust it.',
-  st:'You start with "Let me check the source" and "What\'s the base size?". You catch the mix effect everyone else misses.',
-  bs:'Can get lost in details and miss the forest for the trees. Sometimes "directionally correct" is enough.',
-  xs:'Counts exactly how many lights fit on the tree. Knows the optimal cookie-to-guest ratio.'},
-bridge:{icon:'🌉',name:'The Bridge Elf',sub:'"The Connector"',
-  motto:'"The best insight is the one that changes someone\'s mind"',
-  sp:'You make anyone understand and act on any insight. Your storytelling turns spreadsheets into strategies.',
-  st:'You start with "The story here is..." and know which framing lands with Marketing vs Commercial vs Leadership.',
-  bs:'Sometimes you prioritize consensus over uncomfortable truths.',
-  xs:'Makes sure everyone has a drink and feels included. The human glue of every party.'},
-bolt:{icon:'⚡',name:'The Lightning Elf',sub:'"The Executor"',
-  motto:'"Less talking, more doing — the toys won\'t build themselves"',
-  sp:'You turn any brief into a deliverable in record time. While others debate methodology, you\'ve built the first draft.',
-  st:'You start with "What do we do Monday?" and "Who owns the action?". Your to-do list is a weapon.',
-  bs:'Speed can sacrifice depth. Sometimes slowing down IS the fastest path.',
-  xs:'Organized the Secret Santa, booked the restaurant, made the playlist. By November 1st.'}
+
+/* ─────────────────────────────────────────────
+   🧝 RICH PROFILES WITH INTENSITY TIERS
+   pure = 8-10/10 answers | strong = 6-7 | balanced = 4-5
+   ───────────────────────────────────────────── */
+var PROFILES={
+crystal:{
+  icon:'🔮', name:'The Crystal Ball Elf', sub:'The Visionary',
+  tiers:{
+    pure:{
+      tag:'PURE VISIONARY',
+      motto:'"I don\'t predict the future — I prepare for it before others see it coming"',
+      sp:'You don\'t just see patterns — you see patterns WITHIN patterns. While others react to today\'s data, you\'re already mapping implications for next quarter. Your strategic radar operates 6-12 months ahead, connecting macro trends to micro opportunities with uncanny precision. In a room full of analysts, you\'re the one who says "this means..." before anyone finishes reading the chart. You are the team\'s early warning system AND its compass.',
+      st:'You lead every conversation with "What if..." and "In 6 months, this will mean..." Your presentations don\'t just show what happened — they paint a vivid picture of what\'s ABOUT to happen. You instinctively build scenario models in your head, and your recommendations always come with a time horizon attached. When a retailer shares a data point, you\'re already two steps ahead, connecting it to three other signals you spotted last month.',
+      bs:'Your gift is also your trap. You can get so captivated by the future that you miss the fire burning right in front of you. Sometimes the team needs you HERE, in THIS meeting, solving THIS problem — not three problems ahead. You may also overwhelm stakeholders with "big picture" thinking when they just need a quick, clear answer. The challenge for 2027: balance your visionary radar with present-moment effectiveness.',
+      xs:'You bought everyone\'s gifts in October — with a spreadsheet tracking delivery status. You have a 2027 holiday planning doc ready. You\'ve predicted which colleague will be the last to submit their Secret Santa — and you\'re absolutely right. Your Christmas dinner venue was booked in September. You already know what you\'re wearing on New Year\'s Eve.'
+    },
+    strong:{
+      tag:'STRONG VISIONARY',
+      motto:'"The best way to predict the future is to prepare for it today"',
+      sp:'You have a natural gift for seeing around corners. While most of the team is focused on this month\'s data, your mind is already connecting dots that will matter next quarter. You regularly spot trends early and your "I told you so" rate is impressively high — though you\'re usually too diplomatic to actually say it. Your foresight is a genuine competitive advantage for the team.',
+      st:'You often start with "What if..." and naturally think in time horizons. Your analysis tends to include forward-looking implications, not just backward-looking results. When you present, stakeholders appreciate that you don\'t just describe the weather — you forecast it. You balance strategic vision with enough tactical grounding to stay credible and actionable.',
+      bs:'Occasionally you get so excited about what\'s coming next that you skip over the details of what\'s happening now. Your forward-looking instinct is powerful but sometimes needs anchoring in the present. The good news: your secondary traits help you stay grounded when it matters most. Learning to pause and validate your assumptions will make your predictions even sharper.',
+      xs:'You started Christmas shopping early but not obsessively. You have a solid plan for the holidays and you\'ve definitely thought about 2027 more than most people. You probably suggested the team\'s Christmas dinner venue — and it was a great choice. You enjoy the anticipation of the holidays almost as much as the day itself.'
+    },
+    balanced:{
+      tag:'VERSATILE · VISIONARY LEAN',
+      motto:'"Vision is nothing without versatility — and I have both"',
+      sp:'You have genuine visionary instincts, but what makes you special is that you combine foresight with other strengths. You can see where things are heading AND you have the toolkit to do something about it. You\'re not locked into one mode — you flex between strategic thinking and tactical execution depending on what the moment demands. This adaptability is rare and incredibly valuable.',
+      st:'Your approach shifts with context. In strategic conversations you bring forward-looking insights; in operational meetings you roll up your sleeves. You\'re the analyst who can zoom in AND zoom out in the same meeting, which makes you a universal player. Colleagues may not easily label your style — and that\'s actually your hidden superpower.',
+      bs:'Being a generalist has its price: sometimes you may not go deep enough in any one direction. When the team needs a pure visionary or a pure executor, you might hedge between both. The challenge for 2027: lean into your strongest instinct when the moment calls for commitment, not balance. Trust the vision when you feel it.',
+      xs:'Your holiday style is flexible — some gifts are planned early, others are last-minute inspiration. You enjoy both the planning and the spontaneity of Christmas. You\'re the one who adapts when plans change and keeps everyone smiling regardless. December surprises don\'t stress you — they energize you.'
+    }
+  }
+},
+magnify:{
+  icon:'🔍', name:'The Magnifying Glass Elf', sub:'The Detective',
+  tiers:{
+    pure:{
+      tag:'PURE DETECTIVE',
+      motto:'"In God we trust. All others must bring data — and I\'ll verify it twice."',
+      sp:'You are the team\'s quality firewall. No number gets past you unchecked, no source goes unquestioned, no base size is too small for you to flag. Your analytical rigor is legendary — when you say "the data says," people believe it because they know you\'ve triple-checked every cell. You find the number that doesn\'t add up EVERY. SINGLE. TIME. Your work is bulletproof because you build it that way, brick by meticulous brick.',
+      st:'You start every task with "Let me check the source" and "What\'s the base size?" Your Excel files are works of art — structured, formula-documented, tab-organized with a methodology sheet. You never present a number you can\'t trace back to its origin. When someone quotes a stat in a meeting, your brain immediately runs a plausibility check. Your methodology section is the longest part of any deck you create — and it should be.',
+      bs:'Your relentless pursuit of accuracy can slow you down. You may spend 3 hours perfecting a decimal that won\'t change the business decision. Sometimes "directionally correct now" beats "perfectly accurate next week." You can also overwhelm stakeholders with methodology when they just need the headline. The challenge for 2027: know when good enough IS good enough — and ship it.',
+      xs:'You\'ve counted exactly how many lights fit on the tree (347). You calculated the optimal cookie-to-guest ratio for Christmas dinner (2.7 per person, accounting for breakage). You have a gift budget spreadsheet with running totals and variance tracking. You KNOW the receipt is in the second drawer, left side, filed by date.'
+    },
+    strong:{
+      tag:'STRONG DETECTIVE',
+      motto:'"Without data, you\'re just another elf with an opinion"',
+      sp:'You have an exceptional eye for detail and a natural instinct for data quality. When something doesn\'t add up, you feel it before you see it — a sixth sense for inconsistency. Your analysis is reliable because you care deeply about getting it right, not just getting it done. Colleagues trust your numbers because they know you\'ve done the homework. You\'re the person everyone cc\'s when accuracy matters.',
+      st:'You prefer to verify before you present. Your default mode is to dig into the source, understand the methodology, and then — only then — draw conclusions. You\'re comfortable saying "I need to check that" rather than guessing, which earns you enormous credibility. Your work has a signature quality that people recognize and respect.',
+      bs:'Sometimes your desire for precision can create bottlenecks. You may hold back a deliverable waiting for one more data point that won\'t materially change the story. Your secondary traits help you recognize when to shift from "investigating" to "delivering," but it\'s an ongoing creative tension you navigate weekly.',
+      xs:'You\'ve definitely checked the Christmas budget at least twice. You know exactly how many people are coming to dinner and you\'ve planned portions accordingly. Your gift wrapping is precise and symmetrical. You secretly (or not so secretly) judge poorly wrapped presents.'
+    },
+    balanced:{
+      tag:'VERSATILE · DETECTIVE LEAN',
+      motto:'"Precision meets pragmatism — that\'s where the real magic happens"',
+      sp:'You bring analytical rigor without being rigid about it. You know when to dig deep and when to trust the direction. This combination of detective instinct and flexibility makes you effective in fast-moving situations where others either oversimplify or overanalyze. You can be the detail person AND the big picture person in the same meeting — which is genuinely rare.',
+      st:'You flex between meticulous analysis and practical action with ease. You\'ll check the source when it matters and trust the trend when time is short. This pragmatic accuracy makes you a great partner for both the deep analysts and the quick executors on the team. People appreciate that you bring rigor without slowing things down.',
+      bs:'Your versatility means you sometimes under-invest in deep analysis when the situation actually calls for it. When everyone else moves fast, your detective instinct may get drowned out by the noise. The challenge for 2027: speak up when your data-quality alarm bells ring, even if you\'re the only one hearing them. That instinct exists for a reason.',
+      xs:'Some presents are researched, others are impulse buys — and both turn out fine. Your Christmas approach is practical and effective without being obsessive. You enjoy the holiday without needing to optimize every single detail. You\'re the elf who finds the perfect gift accidentally — and it\'s always better than the planned one.'
+    }
+  }
+},
+bridge:{
+  icon:'🌉', name:'The Bridge Elf', sub:'The Connector',
+  tiers:{
+    pure:{
+      tag:'PURE CONNECTOR',
+      motto:'"The best insight is the one that changes someone\'s mind — and I know exactly how to frame it for everyone in the room"',
+      sp:'You are the team\'s universal translator. You take complex data and turn it into stories that make CFOs nod, marketers get excited, and sales teams take immediate action — all from the same dataset. Your superpower isn\'t just understanding data; it\'s understanding PEOPLE. You instinctively know what matters to each stakeholder and you frame every insight through their lens. You make spreadsheets feel like strategy and numbers feel like narrative.',
+      st:'You start every presentation with "The story here is..." and you adjust your framing for every audience — sometimes mid-sentence. With top management you lead with implications; with field teams you lead with actions; with marketing you lead with the consumer. You never just dump data — you curate an experience. Your slides have fewer numbers and more "so what\'s" than anyone else\'s, and they\'re MORE persuasive for it.',
+      bs:'Your gift for consensus can sometimes mean you soften uncomfortable truths. You\'re so skilled at making everyone feel heard that you may avoid the sharp, contrarian insight that NEEDS to be said. Sometimes the team needs someone to say "this is wrong" rather than "here\'s another perspective." The challenge for 2027: be the bridge that also carries hard truths across — with empathy, but without dilution.',
+      xs:'You\'re the human glue of every party. You make sure the shy new team member is part of every conversation. You remember everyone\'s drink order AND their partner\'s name. You wrote the most thoughtful Secret Santa note in history. You cry during the Christmas speech — and you\'re not ashamed. At the holiday dinner, you\'re seated in the middle of the table because that\'s exactly where you belong.'
+    },
+    strong:{
+      tag:'STRONG CONNECTOR',
+      motto:'"The best insight is the one that changes someone\'s mind"',
+      sp:'You have a natural gift for making data accessible and actionable. You instinctively bridge the gap between analytics and business decisions, translating complex findings into language that resonates. People seek you out not just for your analysis, but for your ability to make it meaningful and memorable. You make collaboration feel effortless — which is itself an extraordinary skill.',
+      st:'You naturally adapt your communication style to your audience. You read the room well and know when to lead with data versus when to lead with narrative. Your presentations strike a balance between rigor and storytelling that makes them both credible and compelling. Stakeholders leave your meetings knowing exactly what to do next.',
+      bs:'You sometimes prioritize harmony over honesty. When the data tells an uncomfortable story, you may unconsciously soften it to avoid tension. Your secondary traits help you push through this tendency when it matters, but it requires conscious effort. The question to ask yourself: "Am I framing this for impact, or for comfort?"',
+      xs:'You\'re the one organizing the team dinner, checking dietary restrictions, and making sure everyone has a ride home. Your Christmas cards are personalized with specific references to shared moments. You love the social magic of the holidays more than the logistics — and that\'s exactly what makes them special.'
+    },
+    balanced:{
+      tag:'VERSATILE · CONNECTOR LEAN',
+      motto:'"Connection is a superpower — especially when combined with sharp analysis"',
+      sp:'You have genuine people skills and bridge-building ability, combined with other analytical strengths that make you more than just a great communicator. You can connect with stakeholders AND deliver rigorous work, making you a rare hybrid that every team needs. People enjoy working with you because you bring both warmth and substance in equal measure.',
+      st:'You shift between connector mode and analytical mode naturally and seamlessly. Sometimes you\'re the one framing the story; other times you\'re the one crunching the numbers behind it. This flexibility means you can fill whatever gap the team needs at any given moment — which makes you indispensable.',
+      bs:'Your people-pleasing instinct may sometimes compete with your analytical instincts. When the room wants to hear one thing but the data says another, you feel the tension more acutely than most. The challenge for 2027: trust your data self to deliver the truth, and your connector self to deliver it kindly. Both can coexist.',
+      xs:'You enjoy the social aspects of Christmas but you\'re not the full-time party planner. You contribute meaningfully to the holiday spirit without needing to orchestrate every detail. You\'re the one who remembers to thank the organizers — because you know that matters.'
+    }
+  }
+},
+bolt:{
+  icon:'⚡', name:'The Lightning Elf', sub:'The Executor',
+  tiers:{
+    pure:{
+      tag:'PURE EXECUTOR',
+      motto:'"Less talking, more doing — the toys won\'t build themselves, and I\'ve already built three while you were reading this"',
+      sp:'You are the team\'s engine room. While others are still debating the approach, you\'ve already drafted version one, shared it for feedback, and started version two. Your speed is not recklessness — it\'s efficiency refined to an art form. You have an uncanny ability to identify the 20% of work that delivers 80% of value and you sprint straight to it. Deadlines don\'t scare you; they fuel you. Your "done" pile is always bigger than everyone else\'s combined.',
+      st:'You start every conversation with "What do we do Monday?" and "Who owns this?" You have zero patience for meetings that don\'t end with clear next steps and owners. Your to-do lists are legendary — not because they\'re long, but because items get crossed off faster than they get added. You prefer prototypes over proposals and MVPs over masterplans. "Let me try something" is your battle cry.',
+      bs:'Speed can sacrifice depth. You may deliver a "good enough" analysis when the situation actually required a thorough one. Your bias for action can make others feel steamrolled — not because you\'re wrong, but because they didn\'t get time to process or contribute. Sometimes slowing down IS the fastest path to the right answer. The challenge for 2027: build in one "pause and validate" moment before you hit send.',
+      xs:'You organized Secret Santa, booked the restaurant, made the Spotify playlist, sent the calendar invite, ordered the decorations, AND bought backup batteries for the karaoke mic. All by November 1st. Your Christmas morning is a military operation of gift distribution. You\'ve already cleaned up the wrapping paper before others have opened their second present. Boxing Day? You\'re already planning Easter.'
+    },
+    strong:{
+      tag:'STRONG EXECUTOR',
+      motto:'"Less talking, more doing — the toys won\'t build themselves"',
+      sp:'You\'re a natural executor with impressive speed and efficiency. When the team needs something done, you\'re the first to volunteer and the first to deliver. Your bias for action is a genuine asset — you keep projects moving when others might stall in analysis paralysis. People know that when you take ownership of something, it gets done. Period.',
+      st:'You prefer action over deliberation every time. You\'d rather send a draft and iterate than spend a week planning the perfect approach. Your instinct is to move, test, learn, and adjust. Meetings with you are short, focused, and always end with clear owners and deadlines. If there\'s no action item, you question why the meeting happened.',
+      bs:'Your speed is an asset 90% of the time, but the other 10% it can trip you up. Sometimes you move before all the information is in, and course-correcting costs more than a brief pause would have. Your secondary traits help you pace yourself when it truly matters, but it requires conscious discipline.',
+      xs:'You\'ve already handled most of the Christmas logistics well before December. You enjoy the execution of the holidays — the planning, the doing, the checking off lists. You may not write the most poetic Christmas card, but you\'re the reason everyone received theirs on time.'
+    },
+    balanced:{
+      tag:'VERSATILE · EXECUTOR LEAN',
+      motto:'"Smart speed — fast when it matters, thoughtful when it counts"',
+      sp:'You have strong execution instincts balanced with other skills that keep you from just "doing" without thinking. You can sprint when the moment demands it and pause when strategy requires it, which makes you incredibly effective in dynamic, high-pressure situations. You\'re not the fastest or the most analytical — you\'re the most adaptable, and that\'s the rarest skill of all.',
+      st:'You adjust your pace to the situation instinctively. High-pressure deadline? You activate full executor mode and deliver. Complex strategic question? You shift to a more reflective, analytical approach. This natural calibration makes you reliable in any context — teams love having someone who can read the moment and respond appropriately.',
+      bs:'Your flexibility means you sometimes don\'t fully commit to the speed that the moment demands. When everyone\'s deliberating and someone needs to just DO IT, you might wait one beat too long. The challenge for 2027: recognize the moments that need pure execution energy and unleash it without hesitation. Trust your gut — it\'s usually right.',
+      xs:'Your Christmas approach is beautifully balanced — some things are handled with military precision, others you let unfold naturally. You enjoy the holidays without stress because you instinctively know when to push and when to relax. You\'re the calm center of the festive chaos — and everyone gravitates to you for it.'
+    }
+  }
+}
 };
+
+/* ─────────────────────────────────────────────
+   🎚️ TIER DETERMINATION
+   ───────────────────────────────────────────── */
+function qzGetTier(scores, primaryType){
+    if(!scores || !primaryType) return 'strong'; /* default for aggregate */
+    var total = 0;
+    TYPE_KEYS.forEach(function(t){ total += (scores[t]||0); });
+    if(total === 0) return 'strong';
+    var primary = scores[primaryType] || 0;
+    if(primary >= 8) return 'pure';
+    if(primary >= 6) return 'strong';
+    return 'balanced';
+}
+
+/* ─────────────────────────────────────────────
+   🎴 UPDATE PERSONALITY CARD (rich version)
+   ───────────────────────────────────────────── */
+function qzUpdateCard(type, line1, line2, personName, scores){
+    var pr = PROFILES[type];
+    if(!pr) return;
+
+    /* Determine tier */
+    var tier = scores ? qzGetTier(scores, type) : 'strong';
+    var tierData = pr.tiers[tier] || pr.tiers.strong;
+
+    /* Icon + Name + Sub */
+    var iconEl=_el('qzpc-icon'); if(iconEl) iconEl.textContent = pr.icon;
+    var countEl=_el('qzpc-count');
+    if(countEl){
+        countEl.textContent = personName ? personName : line1;
+    }
+    var nameEl=_el('qzpc-name'); if(nameEl) nameEl.textContent = pr.name;
+    var subEl=_el('qzpc-sub'); if(subEl) subEl.textContent = personName ? pr.sub : (line2 || pr.sub);
+
+    /* Tier badge */
+    var tierEl=_el('qzpc-tier');
+    if(tierEl){
+        tierEl.textContent = tierData.tag;
+        tierEl.className = 'qz-tier-badge qz-tier-' + tier;
+    }
+
+    /* DNA Bar — only for individuals with scores */
+    var dnaBar=_el('qzpc-dna-bar');
+    var dnaLabels=_el('qzpc-dna-labels');
+    if(dnaBar && dnaLabels){
+        if(scores){
+            var total=0;
+            TYPE_KEYS.forEach(function(t){total+=(scores[t]||0)});
+            dnaBar.innerHTML='';
+            dnaLabels.innerHTML='';
+            if(total>0){
+                TYPE_KEYS.forEach(function(t){
+                    var val=scores[t]||0;
+                    var pct=Math.round(val/total*100);
+                    if(pct>0){
+                        var seg=document.createElement('div');
+                        seg.className='qz-dna-seg qz-dn-'+t;
+                        seg.style.width=pct+'%';
+                        seg.title=TYPE_LABELS[t]+': '+pct+'%';
+                        dnaBar.appendChild(seg);
+                    }
+                    /* Label */
+                    var lbl=document.createElement('div');
+                    lbl.className='qz-dna-lbl';
+                    lbl.innerHTML='<div class="qz-dna-dot" style="background:'+TYPE_COLORS[t]+'"></div>'+
+                        pr.icon.charAt(0)+' <strong>'+pct+'%</strong> '+TYPE_LABELS[t].split(' ').slice(1).join(' ');
+                    dnaLabels.appendChild(lbl);
+                });
+            }
+            dnaBar.parentElement.style.display='';
+        }else{
+            /* Aggregate view — hide DNA */
+            dnaBar.parentElement.style.display='none';
+        }
+    }
+
+    /* Motto */
+    var mottoEl=_el('qzpc-motto'); if(mottoEl) mottoEl.textContent = tierData.motto;
+
+    /* Rich sections */
+    var spEl=_el('qzpc-sp'); if(spEl) spEl.textContent = tierData.sp;
+    var stEl=_el('qzpc-st'); if(stEl) stEl.textContent = tierData.st;
+    var bsEl=_el('qzpc-bs'); if(bsEl) bsEl.textContent = tierData.bs;
+    var xsEl=_el('qzpc-xs'); if(xsEl) xsEl.textContent = tierData.xs;
+
+    /* Animate the card */
+    var card=_el('qz-pcard');
+    if(card){
+        card.style.animation='none';card.offsetHeight;
+        card.style.animation='qzFi .5s ease';
+    }
+}
+
 
 /* ═══ STATE ═══ */
 var myName = null;
