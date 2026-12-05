@@ -87,9 +87,18 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
 .sbf.bridge{background:linear-gradient(90deg,#4CAF50,#8BC34A)}
 .sbf.bolt{background:linear-gradient(90deg,#FF9800,#FFC107)}
 .sbc{min-width:24px;font-size:.72rem;font-weight:700;color:rgba(253,245,230,.4)}
-.csel{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid rgba(212,168,67,.3);background:rgba(15,8,24,.88);color:var(--cream);font-size:.95rem;outline:none;margin-bottom:14px;cursor:pointer}
-.csel:focus{border-color:var(--gold)}
-.csel option{background:#160b22;color:var(--cream)}
+.ccombo{position:relative;width:100%;margin-bottom:14px}
+.ccombo-inp{width:100%;padding:14px 18px;border-radius:50px;border:1.5px solid rgba(212,168,67,.28);background:rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--cream);font-size:.95rem;outline:none;transition:border-color .2s,box-shadow .2s}
+.ccombo-inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,67,.14)}
+.ccombo-inp::placeholder{color:rgba(253,245,230,.42)}
+.ccombo-list{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:210px;overflow-y:auto;border-radius:16px;background:rgba(16,8,26,.96);border:1.5px solid rgba(212,168,67,.4);box-shadow:0 14px 36px rgba(0,0,0,.65);z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ccombo-list.open{display:block}
+.ccombo-item{padding:11px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font-size:.88rem;border-bottom:1px solid rgba(255,255,255,.05);transition:background .15s}
+.ccombo-item:last-child{border-bottom:none}
+.ccombo-item:hover,.ccombo-item.act{background:rgba(212,168,67,.18);color:var(--gold)}
+.ccombo-reg{font-size:.72rem;color:rgba(253,245,230,.5);white-space:nowrap}
+.ccombo-empty{padding:14px;font-size:.84rem;color:rgba(253,245,230,.45);text-align:center}
+.ccombo-picked{margin-top:6px;font-size:.78rem;color:var(--gold);min-height:18px;text-align:center}
 .cbox{width:100%;padding:16px;border-radius:16px;background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.25);margin-bottom:16px;text-align:center}
 </style>
 </head>
@@ -162,11 +171,12 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
 <div class="scr" id="s-costume">
     <div style="font-size:3.2rem;margin-bottom:8px">👗</div>
     <h1>Xmas Costume Vote!</h1>
-    <p class="sub">Who is wearing the best festive outfit in the Workshop today?</p>
-    <input class="sbox" id="csearch" type="text" placeholder="🔍 Filter colleague name...">
-    <select class="csel" id="costume-select">
-        <option value="">-- Select full name (First &amp; Last) --</option>
-    </select>
+    <p class="sub">Type a name to open the dropdown and pick your colleague's full name.</p>
+    <div class="ccombo" id="costume-combo">
+        <input class="ccombo-inp" id="costume-inp" type="text" autocomplete="off" placeholder="🔍 Type name (e.g. Nico)...">
+        <div class="ccombo-list" id="costume-dropdown"></div>
+        <div class="ccombo-picked" id="costume-picked"></div>
+    </div>
     <button class="bg" id="costume-vote-btn" disabled>Vote Best Costume ✨</button>
 </div>
 
@@ -537,62 +547,106 @@ function showResult(){
 /* ═══ XMAS COSTUME POLL (PLAYER) ═══ */
 var costumePollActive = false;
 var hasVotedCostume = false;
-var costumeSearchEl = document.getElementById('csearch');
-var costumeSelectEl = document.getElementById('costume-select');
+var selectedCostumePerson = null;
+
+var costumeComboEl = document.getElementById('costume-combo');
+var costumeInpEl = document.getElementById('costume-inp');
+var costumeDropdownEl = document.getElementById('costume-dropdown');
+var costumePickedEl = document.getElementById('costume-picked');
 var costumeVoteBtn = document.getElementById('costume-vote-btn');
 
 var SORTED_PARTICIPANTS = PARTICIPANTS.slice().sort(function(a, b){
     return a.name.localeCompare(b.name);
 });
 
-function populateCostumeDropdown(filter){
-    if(!costumeSelectEl) return;
-    var prevVal = costumeSelectEl.value;
-    var f = filter ? filter.toLowerCase().trim() : '';
-    costumeSelectEl.innerHTML = '<option value="">-- Select full name (First & Last) --</option>';
+function openCostumeDropdown(){
+    if(costumeDropdownEl) costumeDropdownEl.classList.add('open');
+}
 
-    SORTED_PARTICIPANTS.forEach(function(p){
-        if(f && p.name.toLowerCase().indexOf(f) === -1 && p.region.toLowerCase().indexOf(f) === -1) return;
-        var opt = document.createElement('option');
-        opt.value = p.name;
-        opt.setAttribute('data-region', p.region);
-        opt.textContent = p.name + ' (' + p.region + ')';
-        costumeSelectEl.appendChild(opt);
+function closeCostumeDropdown(){
+    if(costumeDropdownEl) costumeDropdownEl.classList.remove('open');
+}
+
+function renderCostumeDropdown(filterText, forceOpen){
+    if(!costumeDropdownEl) return;
+    var q = (filterText || '').toLowerCase().trim();
+    var matches = SORTED_PARTICIPANTS.filter(function(p){
+        if(!q) return true;
+        return p.name.toLowerCase().indexOf(q) !== -1 || p.region.toLowerCase().indexOf(q) !== -1;
     });
 
-    if(prevVal){
-        for(var i = 0; i < costumeSelectEl.options.length; i++){
-            if(costumeSelectEl.options[i].value === prevVal){
-                costumeSelectEl.value = prevVal;
-                break;
+    costumeDropdownEl.innerHTML = '';
+
+    if(matches.length === 0){
+        var empty = document.createElement('div');
+        empty.className = 'ccombo-empty';
+        empty.textContent = 'No matching elf found';
+        costumeDropdownEl.appendChild(empty);
+    } else {
+        matches.forEach(function(p, idx){
+            var item = document.createElement('div');
+            var isSelected = selectedCostumePerson && selectedCostumePerson.name === p.name;
+            item.className = 'ccombo-item' + (isSelected || (!selectedCostumePerson && q && idx === 0) ? ' act' : '');
+            item.innerHTML =
+                '<span>' + p.name + '</span>' +
+                '<span class="ccombo-reg">' + p.region + '</span>';
+
+            item.addEventListener('click', function(e){
+                e.stopPropagation();
+                selectedCostumePerson = { name: p.name, region: p.region };
+                if(costumeInpEl) costumeInpEl.value = p.name;
+                if(costumePickedEl) costumePickedEl.textContent = '✅ Selected: ' + p.name;
+                if(costumeVoteBtn) costumeVoteBtn.disabled = false;
+                closeCostumeDropdown();
+            });
+
+            costumeDropdownEl.appendChild(item);
+        });
+    }
+
+    if(forceOpen || q.length > 0){
+        openCostumeDropdown();
+    }
+}
+
+renderCostumeDropdown('', false);
+
+if(costumeInpEl){
+    costumeInpEl.addEventListener('focus', function(){
+        renderCostumeDropdown(this.value, true);
+    });
+
+    costumeInpEl.addEventListener('input', function(){
+        if(selectedCostumePerson && this.value.trim() !== selectedCostumePerson.name){
+            selectedCostumePerson = null;
+            if(costumePickedEl) costumePickedEl.textContent = '';
+            if(costumeVoteBtn) costumeVoteBtn.disabled = true;
+        }
+        renderCostumeDropdown(this.value, true);
+    });
+
+    costumeInpEl.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){
+            var firstItem = costumeDropdownEl ? costumeDropdownEl.querySelector('.ccombo-item') : null;
+            if(firstItem && costumeDropdownEl.classList.contains('open')){
+                e.preventDefault();
+                firstItem.click();
             }
         }
-    }
-    if(costumeVoteBtn){
-        costumeVoteBtn.disabled = !costumeSelectEl.value;
-    }
-}
-
-populateCostumeDropdown('');
-
-if(costumeSearchEl){
-    costumeSearchEl.addEventListener('input', function(){
-        populateCostumeDropdown(this.value);
     });
 }
 
-if(costumeSelectEl){
-    costumeSelectEl.addEventListener('change', function(){
-        if(costumeVoteBtn) costumeVoteBtn.disabled = !this.value;
-    });
-}
+document.addEventListener('click', function(e){
+    if(costumeComboEl && !costumeComboEl.contains(e.target)){
+        closeCostumeDropdown();
+    }
+});
 
 if(costumeVoteBtn){
     costumeVoteBtn.addEventListener('click', function(){
-        if(!costumeSelectEl || !costumeSelectEl.value || hasVotedCostume) return;
-        var chosenName = costumeSelectEl.value;
-        var chosenOpt = costumeSelectEl.options[costumeSelectEl.selectedIndex];
-        var chosenRegion = chosenOpt ? (chosenOpt.getAttribute('data-region') || 'I&A') : 'I&A';
+        if(!selectedCostumePerson || hasVotedCostume) return;
+        var chosenName = selectedCostumePerson.name;
+        var chosenRegion = selectedCostumePerson.region || 'I&A';
 
         var voterKey = myId || ('guest_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
         db.ref('costumeVotes/' + voterKey).set({
@@ -603,6 +657,7 @@ if(costumeVoteBtn){
         });
 
         hasVotedCostume = true;
+        closeCostumeDropdown();
         var votedEl = document.getElementById('cvoted-name');
         if(votedEl) votedEl.textContent = chosenName;
         show('s-costume-done');
@@ -622,10 +677,16 @@ db.ref('game/costumePoll').on('value', function(snap){
                      (waitScr && waitScr.classList.contains('on')) ||
                      (calcScr && calcScr.classList.contains('on'));
     if(onPostQuiz && !hasVotedCostume){
-        populateCostumeDropdown(costumeSearchEl ? costumeSearchEl.value : '');
+        selectedCostumePerson = null;
+        if(costumeInpEl) costumeInpEl.value = '';
+        if(costumePickedEl) costumePickedEl.textContent = '';
+        if(costumeVoteBtn) costumeVoteBtn.disabled = true;
+        renderCostumeDropdown('', false);
         show('s-costume');
     }
 });
 </script>
+
+
 </body>
 </html>
