@@ -87,6 +87,10 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
 .sbf.bridge{background:linear-gradient(90deg,#4CAF50,#8BC34A)}
 .sbf.bolt{background:linear-gradient(90deg,#FF9800,#FFC107)}
 .sbc{min-width:24px;font-size:.72rem;font-weight:700;color:rgba(253,245,230,.4)}
+.csel{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid rgba(212,168,67,.3);background:rgba(15,8,24,.88);color:var(--cream);font-size:.95rem;outline:none;margin-bottom:14px;cursor:pointer}
+.csel:focus{border-color:var(--gold)}
+.csel option{background:#160b22;color:var(--cream)}
+.cbox{width:100%;padding:16px;border-radius:16px;background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.25);margin-bottom:16px;text-align:center}
 </style>
 </head>
 <body>
@@ -151,6 +155,29 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
         <div class="rtx" id="r-xs"></div>
         <div class="rsh">Your Elf DNA</div>
         <div id="r-bars"></div>
+    </div>
+</div>
+
+<!-- XMAS COSTUME VOTE SCREEN -->
+<div class="scr" id="s-costume">
+    <div style="font-size:3.2rem;margin-bottom:8px">👗</div>
+    <h1>Xmas Costume Vote!</h1>
+    <p class="sub">Who is wearing the best festive outfit in the Workshop today?</p>
+    <input class="sbox" id="csearch" type="text" placeholder="🔍 Filter colleague name...">
+    <select class="csel" id="costume-select">
+        <option value="">-- Select full name (First &amp; Last) --</option>
+    </select>
+    <button class="bg" id="costume-vote-btn" disabled>Vote Best Costume ✨</button>
+</div>
+
+<!-- XMAS COSTUME CONFIRMED SCREEN -->
+<div class="scr" id="s-costume-done">
+    <div style="font-size:3.5rem;margin-bottom:10px">🎄</div>
+    <h2>Costume Vote Locked!</h2>
+    <p class="sub">Your vote is live on the Workshop screen.</p>
+    <div class="cbox">
+        <div class="rl">You voted for</div>
+        <div class="rn" id="cvoted-name" style="margin-top:4px;margin-bottom:0;">—</div>
     </div>
 </div>
 
@@ -506,6 +533,99 @@ function showResult(){
         types.forEach(function(t){var b=document.getElementById('pb-'+t);if(b)b.style.width=(scores[t]/10*100)+'%'});
     },300);
 }
+
+/* ═══ XMAS COSTUME POLL (PLAYER) ═══ */
+var costumePollActive = false;
+var hasVotedCostume = false;
+var costumeSearchEl = document.getElementById('csearch');
+var costumeSelectEl = document.getElementById('costume-select');
+var costumeVoteBtn = document.getElementById('costume-vote-btn');
+
+var SORTED_PARTICIPANTS = PARTICIPANTS.slice().sort(function(a, b){
+    return a.name.localeCompare(b.name);
+});
+
+function populateCostumeDropdown(filter){
+    if(!costumeSelectEl) return;
+    var prevVal = costumeSelectEl.value;
+    var f = filter ? filter.toLowerCase().trim() : '';
+    costumeSelectEl.innerHTML = '<option value="">-- Select full name (First & Last) --</option>';
+
+    SORTED_PARTICIPANTS.forEach(function(p){
+        if(f && p.name.toLowerCase().indexOf(f) === -1 && p.region.toLowerCase().indexOf(f) === -1) return;
+        var opt = document.createElement('option');
+        opt.value = p.name;
+        opt.setAttribute('data-region', p.region);
+        opt.textContent = p.name + ' (' + p.region + ')';
+        costumeSelectEl.appendChild(opt);
+    });
+
+    if(prevVal){
+        for(var i = 0; i < costumeSelectEl.options.length; i++){
+            if(costumeSelectEl.options[i].value === prevVal){
+                costumeSelectEl.value = prevVal;
+                break;
+            }
+        }
+    }
+    if(costumeVoteBtn){
+        costumeVoteBtn.disabled = !costumeSelectEl.value;
+    }
+}
+
+populateCostumeDropdown('');
+
+if(costumeSearchEl){
+    costumeSearchEl.addEventListener('input', function(){
+        populateCostumeDropdown(this.value);
+    });
+}
+
+if(costumeSelectEl){
+    costumeSelectEl.addEventListener('change', function(){
+        if(costumeVoteBtn) costumeVoteBtn.disabled = !this.value;
+    });
+}
+
+if(costumeVoteBtn){
+    costumeVoteBtn.addEventListener('click', function(){
+        if(!costumeSelectEl || !costumeSelectEl.value || hasVotedCostume) return;
+        var chosenName = costumeSelectEl.value;
+        var chosenOpt = costumeSelectEl.options[costumeSelectEl.selectedIndex];
+        var chosenRegion = chosenOpt ? (chosenOpt.getAttribute('data-region') || 'I&A') : 'I&A';
+
+        var voterKey = myId || ('guest_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+        db.ref('costumeVotes/' + voterKey).set({
+            voterName: myName || 'Guest Elf',
+            nomineeName: chosenName,
+            nomineeRegion: chosenRegion,
+            votedAt: Date.now()
+        });
+
+        hasVotedCostume = true;
+        var votedEl = document.getElementById('cvoted-name');
+        if(votedEl) votedEl.textContent = chosenName;
+        show('s-costume-done');
+    });
+}
+
+db.ref('game/costumePoll').on('value', function(snap){
+    costumePollActive = (snap.val() === 'open');
+    if(!costumePollActive){
+        hasVotedCostume = false;
+        return;
+    }
+    var resultScr = document.getElementById('s-result');
+    var waitScr = document.getElementById('s-wait');
+    var calcScr = document.getElementById('s-calc');
+    var onPostQuiz = (resultScr && resultScr.classList.contains('on')) ||
+                     (waitScr && waitScr.classList.contains('on')) ||
+                     (calcScr && calcScr.classList.contains('on'));
+    if(onPostQuiz && !hasVotedCostume){
+        populateCostumeDropdown(costumeSearchEl ? costumeSearchEl.value : '');
+        show('s-costume');
+    }
+});
 </script>
 </body>
 </html>
