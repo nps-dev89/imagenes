@@ -194,11 +194,13 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
 
 <script>
 /* ═══ FIREBASE CONFIG (ALIGNED WITH HOST) ═══ */
+/* ═══ FIREBASE CONFIG (ALIGNED WITH HOST) ═══ */
 if (!firebase.apps.length) {
     firebase.initializeApp({
-        databaseURL: "https://quiz-townhall-ia-default-rtdb.europe-west1.firebasedatabase.app"
+        databaseURL: "https://elfworkshopquiz-default-rtdb.europe-west1.firebasedatabase.app"
     });
 }
+
 var db = firebase.database();
 
 /* ═══ PARTICIPANTS ═══ */
@@ -540,7 +542,12 @@ function renderQuestion(idx){
             scores[o.k]++;
             db.ref('quiz/players/' + myId + '/name').set(myName);
             db.ref('quiz/players/' + myId + '/region').set(selRegion || 'I&A');
-            db.ref('quiz/players/' + myId + '/answers/' + idx).set(optIndex);
+            db.ref('quiz/players/' + myId + '/answers/' + idx).set({
+                answerIndex: optIndex,
+                letter: o.l,
+                type: o.k
+            });
+
             setTimeout(function(){show('s-wait')},450);
         });
         optsEl.appendChild(btn);
