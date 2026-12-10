@@ -159,8 +159,10 @@ h2{font-family:var(--ff);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--gold);ma
         <div class="rtx" id="r-st"></div>
         <div class="rsh">Your Blind Spot</div>
         <div class="rtx" id="r-bs"></div>
-        <div class="rsh">Christmas Spirit 🎄</div>
+<div class="rsh">Christmas Spirit 🎄</div>
         <div class="rtx" id="r-xs"></div>
+        <div class="rsh">Your 6-Axis Elf Hex (vs. Team Avg)</div>
+        <div id="r-hex"></div>
         <div class="rsh">Your Elf DNA</div>
         <div id="r-bars"></div>
     </div>
@@ -288,7 +290,16 @@ var PARTICIPANTS = [
   {name:"Youssef Hamza",region:"MEU Analytics"}
 ];
 
-/* ═══ QUESTIONS (SHUFFLED OPTIONS, ALIGNED WITH HOST) ═══ */
+/* ═══ 6-AXIS HEX CONFIG & QUESTIONS (ALIGNED WITH HOST) ═══ */
+var HEX_AXES = [
+    { key: "rigor",  label: "RIGOR" },
+    { key: "speed",  label: "SPEED" },
+    { key: "vision", label: "VISION" },
+    { key: "impact", label: "IMPACT" },
+    { key: "story",  label: "STORY" },
+    { key: "sync",   label: "SYNC" }
+];
+
 var QS = [
   {em:'⏰', tx:"It's 5pm on Friday. A 'super urgent' data request arrives. You...",
    opts:[
@@ -296,6 +307,12 @@ var QS = [
      {l:'B', t:'Fire up Excel, smash it out in 20 minutes, send, close laptop', k:'bolt'},
      {l:'C', t:'Already had a draft ready — you saw this coming on Wednesday', k:'crystal'},
      {l:'D', t:'Open the source file and start cross-checking every number', k:'magnify'}
+   ],
+   weights:[
+     [1, 0, 0, 3, 0, 2],
+     [0, 3, 0, 2, 0, 0],
+     [1, 1, 3, 1, 0, 0],
+     [3, 1, 0, 1, 0, 0]
    ]},
   {em:'🎁', tx:"Your dream Christmas gift from the I&A Workshop would be...",
    opts:[
@@ -303,6 +320,12 @@ var QS = [
      {l:'B', t:'A team retreat where everyone shares their proudest 2026 moment', k:'bridge'},
      {l:'C', t:'A magic wand that auto-generates all decks and presentations', k:'bolt'},
      {l:'D', t:'A crystal ball that shows market trends 6 months ahead', k:'crystal'}
+   ],
+   weights:[
+     [3, 0, 2, 1, 0, 0],
+     [0, 0, 0, 1, 1, 3],
+     [0, 2, 0, 2, 2, 0],
+     [0, 0, 3, 2, 1, 0]
    ]},
   {em:'📊', tx:"You're in a retailer meeting and the data contradicts your story. You...",
    opts:[
@@ -310,6 +333,12 @@ var QS = [
      {l:'B', t:'Ask for 2 minutes to verify which number is correct', k:'magnify'},
      {l:'C', t:'Turn it into dialogue: "What are you seeing from your side?"', k:'bridge'},
      {l:'D', t:'Acknowledge it, commit to follow-up by EOD, next point', k:'bolt'}
+   ],
+   weights:[
+     [0, 1, 1, 1, 3, 0],
+     [3, 0, 0, 1, 0, 0],
+     [0, 0, 0, 1, 1, 3],
+     [1, 3, 0, 2, 0, 0]
    ]},
   {em:'🎬', tx:"If your work style was a Christmas movie, it would be...",
    opts:[
@@ -317,6 +346,12 @@ var QS = [
      {l:'B', t:'Love Actually — multiple storylines that connect beautifully', k:'bridge'},
      {l:'C', t:'Die Hard — fast, decisive, gets the job done', k:'bolt'},
      {l:'D', t:'A Christmas Carol — you see past, present AND future', k:'crystal'}
+   ],
+   weights:[
+     [3, 1, 1, 1, 0, 0],
+     [0, 0, 0, 1, 2, 3],
+     [0, 3, 0, 2, 0, 0],
+     [1, 0, 3, 1, 1, 0]
    ]},
   {em:'📈', tx:"PLB hits 50% share in your category. Your FIRST reaction is...",
    opts:[
@@ -324,6 +359,12 @@ var QS = [
      {l:'B', t:'"I called this 6 months ago — here\'s what happens NEXT"', k:'crystal'},
      {l:'C', t:'"Which retailers? Which segments? Let me break it down"', k:'magnify'},
      {l:'D', t:'"We need to reframe this as OPPORTUNITY, not crisis"', k:'bridge'}
+   ],
+   weights:[
+     [0, 2, 0, 3, 0, 1],
+     [0, 0, 3, 2, 1, 0],
+     [3, 0, 1, 1, 0, 0],
+     [0, 0, 1, 2, 3, 1]
    ]},
   {em:'🥂', tx:"At the Christmas party, you're most likely to be...",
    opts:[
@@ -331,6 +372,12 @@ var QS = [
      {l:'B', t:'Mentally calculating if the bar tab will exceed budget', k:'magnify'},
      {l:'C', t:"Predicting who'll be dancing on a table by midnight", k:'crystal'},
      {l:'D', t:'Running the music, organizing Secret Santa, timing speeches', k:'bolt'}
+   ],
+   weights:[
+     [0, 0, 0, 1, 0, 3],
+     [3, 1, 0, 1, 0, 0],
+     [0, 1, 3, 0, 2, 0],
+     [0, 2, 0, 1, 1, 2]
    ]},
   {em:'💻', tx:"You have 47 browser tabs open right now. They're mostly...",
    opts:[
@@ -338,6 +385,12 @@ var QS = [
      {l:'B', t:'Circana, Kantar, Nielsen portals and 3 Excel files', k:'magnify'},
      {l:'C', t:'Team chat, emails, and 4 presentations for other people', k:'bridge'},
      {l:'D', t:'Industry trend articles and future outlook reports', k:'crystal'}
+   ],
+   weights:[
+     [1, 3, 0, 2, 0, 0],
+     [3, 0, 1, 1, 0, 0],
+     [0, 0, 0, 1, 2, 3],
+     [1, 0, 3, 1, 1, 0]
    ]},
   {em:'🤔', tx:"A colleague presents an insight you disagree with. You...",
    opts:[
@@ -345,6 +398,12 @@ var QS = [
      {l:'B', t:'"What if we look at it from this angle instead?"', k:'crystal'},
      {l:'C', t:'"I see it differently — here\'s why" — resolve in 2 min', k:'bolt'},
      {l:'D', t:'Socratic questions that lead them to discover the gap', k:'bridge'}
+   ],
+   weights:[
+     [3, 0, 0, 1, 0, 1],
+     [0, 0, 2, 1, 2, 1],
+     [0, 3, 0, 2, 1, 0],
+     [1, 0, 1, 1, 1, 3]
    ]},
   {em:'✨', tx:"If you could have ONE I&A superpower for 2027...",
    opts:[
@@ -352,6 +411,12 @@ var QS = [
      {l:'B', t:'See every market shift 6 months before it happens', k:'crystal'},
      {l:'C', t:'Complete any analysis in half the time with zero errors', k:'bolt'},
      {l:'D', t:'Instantly find any data point across any source in 10 sec', k:'magnify'}
+   ],
+   weights:[
+     [0, 0, 0, 2, 2, 2],
+     [0, 0, 3, 2, 1, 0],
+     [1, 3, 0, 2, 0, 0],
+     [3, 2, 0, 1, 0, 0]
    ]},
   {em:'🏷️', tx:"Your Workshop Elf motto for 2027 would be...",
    opts:[
@@ -359,35 +424,24 @@ var QS = [
      {l:'B', t:'"The best insight is the one that changes someone\'s mind"', k:'bridge'},
      {l:'C', t:'"Without data, you\'re just another elf with an opinion"', k:'magnify'},
      {l:'D', t:'"The future belongs to those who prepare for it today"', k:'crystal'}
+   ],
+   weights:[
+     [0, 3, 0, 2, 0, 0],
+     [0, 0, 0, 2, 3, 1],
+     [3, 0, 0, 1, 1, 0],
+     [0, 0, 3, 2, 0, 0]
    ]}
 ];
 
-/* ═══ PROFILES (ALIGNED WITH HOST) ═══ */
-var PROFILES = {
-  crystal:{icon:'🔮',name:'The Crystal Ball Elf',sub:'"The Visionary"',
-    motto:'"The best way to predict the future is to prepare for it today"',
-    sp:'Sees around corners and spots trends early. Connects macro signals into a compelling future picture.',
-    st:'Starts with "What if..." and forecasts the weather before stepping outside.',
-    bs:'Sometimes skips today\'s details chasing tomorrow\'s patterns.',
-    xs:'Started shopping in October and already planned next year\'s Christmas dinner venue.'},
-  magnify:{icon:'🔍',name:'The Magnifying Glass Elf',sub:'"The Detective"',
-    motto:'"In God we trust. All others must bring data"',
-    sp:'Finds the hidden signal in the noise. Never fooled by surface numbers and asks the sharp second question.',
-    st:'Starts with "Wait — let\'s check the numbers first" and spots typos on restaurant menus.',
-    bs:'Can spend 3 hours validating a number when 80% confidence was already enough.',
-    xs:'Has a spreadsheet comparing gift prices across 4 stores with a pivot table by recipient.'},
-  bridge:{icon:'🌉',name:'The Bridge Elf',sub:'"The Connector"',
-    motto:'"The best insight is the one that changes someone\'s mind"',
-    sp:'Translates complex insights into clear stories that move people. Turns data into decisions across teams.',
-    st:'Starts with "How does this help the team decide?" and remembers everyone\'s coffee order.',
-    bs:'Sometimes spends so much energy aligning everyone that the decision itself waits.',
-    xs:'Organizes the Secret Santa, mediates the menu debate, and makes sure nobody is left out.'},
-  bolt:{icon:'⚡',name:'The Lightning Elf',sub:'"The Executor"',
-    motto:'"Less talking, more doing — the toys won\'t build themselves"',
-    sp:'Turns insight into immediate action. Cuts through complexity and gets things shipped.',
-    st:'Starts with "Let\'s test it tomorrow" and assembles IKEA furniture without reading the instructions.',
-    bs:'Sometimes launches before checking if everyone is on board — or if the data was clean.',
-    xs:'Buys every single gift on December 23rd in 45 minutes — and somehow nails every one.'}
+var ELF_ARCHETYPES = {
+  detective:  { name: "Data Detective",       sub: "Precision & Proof",       icon: "🔍", color: "#2196F3", motto: "\"In God we trust. All others must bring data\"",          sp: "Spots anomalies, mix effects and shaky assumptions before anyone else.",      st: "Verifies sources first and backs every claim with solid evidence.",        bs: "Can over-index on checking details when fast direction is enough.",        xs: "Compares gift prices across stores with a custom breakdown." },
+  sprinter:   { name: "Lightning Sprinter",   sub: "Velocity & Execution",    icon: "⚡", color: "#FF9800", motto: "\"Less talking, more doing — the toys won't build themselves\"", sp: "Turns briefs into real deliverables fast and keeps momentum high.",       st: "High pace, bias for action and clean next steps.",                       bs: "Speed can leave less room for nuance or quiet voices.",                     xs: "Wraps last-minute gifts in record time without losing cool." },
+  visionary:  { name: "Crystal Visionary",    sub: "Foresight & Patterns",    icon: "🔮", color: "#9B59B6", motto: "\"The best way to predict the future is to prepare for it today\"", sp: "Connects early signals and anticipates shifts ahead of the curve.",       st: "Thinks in scenarios, horizons and strategic waves.",                       bs: "Can focus so far ahead that today's quick wins get missed.",              xs: "Plans holiday themes months before December arrives." },
+  architect:  { name: "Decision Architect",   sub: "Clarity & Actionability", icon: "🎯", color: "#00BCD4", motto: "\"Data only matters when it changes a decision\"",           sp: "Ties every analysis directly to a clear business choice.",                st: "Structured, pragmatic and outcome-obsessed.",                            bs: "Can be impatient with analysis that doesn't move a decision.",            xs: "Keeps the whole holiday plan crisp, realistic and actionable." },
+  storyteller:{ name: "Narrative Weaver",     sub: "Framing & Persuasion",    icon: "🎭", color: "#E91E63", motto: "\"The best insight is the one that changes someone's mind\"", sp: "Turns complex findings into clear, memorable stories people act on.",     st: "Sharp framing tailored to the audience in front of you.",                  bs: "Can polish the story while raw edge-case caveats sit in the back.",      xs: "Turns every toast and recap into a memorable moment." },
+  connector:  { name: "Bridge Connector",     sub: "Alignment & Empathy",     icon: "🌉", color: "#4CAF50", motto: "\"Alone we go fast, together we go far\"",                  sp: "Brings different perspectives together and builds real buy-in.",         st: "Collaborative, attentive and great at reading room dynamics.",           bs: "Can spend extra energy seeking alignment before forcing a call.",          xs: "Makes sure everyone feels included in every gathering." },
+  swiss:      { name: "Balanced All-Rounder", sub: "Versatile & Steady",      icon: "🧩", color: "#8BC34A", motto: "\"Every tool has its moment — I bring the right one\"",       sp: "Adapts naturally across analysis, speed, story and teamwork.",            st: "Even hex across axes; flexes to what the situation needs.",               bs: "Without a single extreme spike, you may need to pick a default fast.",    xs: "Smoothly fills whatever role the party needs most." },
+  maverick:   { name: "High-Contrast Elf",    sub: "Spiky & Specialized",     icon: "🔥", color: "#FF5722", motto: "\"Extreme clarity where it counts, zero fluff elsewhere\"",   sp: "Delivers standout punch on signature strengths and skips low-value noise.", st: "Sharp peaks and deliberate trade-offs rather than a flat average.",      bs: "Low-score axes are clear blind spots — pair up for complementary help.",  xs: "Unforgettable peaks in your favorite holiday traditions." }
 };
 
 /* ═══ STATE ═══ */
@@ -575,55 +629,184 @@ function renderQuestion(idx){
 }
 
 /* ═══ SHOW RESULT ═══ */
-function showResult(){
-    var types = ['magnify','bridge','crystal','bolt'];
-    var sorted = types.slice().sort(function(a, b){ return scores[b] - scores[a]; });
-    var maxK = sorted[0];
-    var secK = sorted[1];
-    var topV = scores[maxK];
-    var secV = scores[secK];
-    var lowSum = scores[sorted[2]] + scores[sorted[3]];
-    var spread = topV - scores[sorted[3]];
-    var p = PROFILES[maxK];
+function computePlayerHex(answersObj){
+    var raw = { rigor: 0, speed: 0, vision: 0, impact: 0, story: 0, sync: 0 };
+    var maxPossible = { rigor: 0, speed: 0, vision: 0, impact: 0, story: 0, sync: 0 };
+    var answeredCount = 0;
 
-    var subText = p.sub;
-    var styleText = p.st;
-    var blindText = p.bs;
+    QS.forEach(function(q, qIdx){
+        var maxInQ = { rigor: 0, speed: 0, vision: 0, impact: 0, story: 0, sync: 0 };
+        (q.weights || []).forEach(function(wRow){
+            HEX_AXES.forEach(function(ax, aIdx){
+                var v = wRow[aIdx] || 0;
+                if(v > maxInQ[ax.key]) maxInQ[ax.key] = v;
+            });
+        });
+        HEX_AXES.forEach(function(ax){ maxPossible[ax.key] += maxInQ[ax.key]; });
 
-    if (spread <= 2 && topV <= 4) {
-        subText = p.sub + ' · Balanced All-Rounder';
-        styleText = p.st + ' Your scores are balanced across the board, so you flex your style depending on what the moment calls for.';
-        blindText = p.bs + ' Having no single dominant gear can make it harder to pick a clear default when time is tight.';
-    } else if (secV >= 3 && (topV - secV) <= 2 && lowSum <= 4) {
-        var p2 = PROFILES[secK];
-        subText = p.sub + ' + ' + p2.sub;
-        styleText = p.st + ' With ' + p2.name + ' right behind (' + secV + '/10), you combine two strong instincts (' + maxK + ' + ' + secK + ') that balance each other out.';
-        blindText = p.bs + ' Watch out for tug-of-war moments between ' + p.sub + ' and ' + p2.sub + '.';
+        var ans = answersObj ? answersObj[qIdx] : null;
+        var optIdx = (typeof ans === 'number') ? ans : (ans && typeof ans.answerIndex === 'number' ? ans.answerIndex : null);
+        if(typeof optIdx === 'number' && q.weights && q.weights[optIdx]){
+            answeredCount++;
+            HEX_AXES.forEach(function(ax, aIdx){
+                raw[ax.key] += (q.weights[optIdx][aIdx] || 0);
+            });
+        }
+    });
+
+    if(answeredCount === 0) return null;
+
+    var axes = {};
+    HEX_AXES.forEach(function(ax){
+        var denom = maxPossible[ax.key] || 1;
+        axes[ax.key] = Math.min(100, Math.round((raw[ax.key] / denom) * 100));
+    });
+
+    var vals = HEX_AXES.map(function(ax){ return axes[ax.key]; });
+    var spread = Math.max.apply(null, vals) - Math.min.apply(null, vals);
+    var minVal = Math.min.apply(null, vals);
+
+    var sortedAxes = HEX_AXES.slice().sort(function(a, b){ return axes[b.key] - axes[a.key]; });
+    var top1 = sortedAxes[0].key;
+    var top2 = sortedAxes[1].key;
+
+    var archKey = 'swiss';
+    if(spread <= 24){
+        archKey = 'swiss';
+    } else if(spread >= 58 && minVal <= 20){
+        archKey = 'maverick';
+    } else {
+        var pair = [top1, top2].sort().join('+');
+        var pairMap = {
+            'rigor+vision': 'detective',
+            'impact+rigor': 'architect',
+            'impact+speed': 'sprinter',
+            'impact+vision': 'visionary',
+            'story+vision': 'visionary',
+            'story+sync': 'connector',
+            'impact+story': 'storyteller',
+            'rigor+story': 'detective',
+            'speed+sync': 'sprinter',
+            'rigor+sync': 'architect',
+            'speed+vision': 'sprinter',
+            'speed+story': 'storyteller',
+            'impact+sync': 'connector',
+            'vision+sync': 'connector'
+        };
+        archKey = pairMap[pair] || 'architect';
     }
 
-    document.getElementById('ri').textContent = p.icon;
-    document.getElementById('rn').textContent = p.name;
-    document.getElementById('rsts').textContent = subText;
-    document.getElementById('rmo').textContent = p.motto;
-    document.getElementById('r-sp').textContent = p.sp;
-    document.getElementById('r-st').textContent = styleText;
-    document.getElementById('r-bs').textContent = blindText;
-    document.getElementById('r-xs').textContent = p.xs;
+    return { archetypeKey: archKey, axes: axes, spread: spread };
+}
 
-    var barOrder = ['crystal','magnify','bridge','bolt'];
-    var labels = {crystal:'🔮 Visionary',magnify:'🔍 Detective',bridge:'🌉 Connector',bolt:'⚡ Executor'};
-    var barsEl = document.getElementById('r-bars');
-    barsEl.innerHTML = '';
-    barOrder.forEach(function(t){
-        var row = document.createElement('div');
-        row.className = 'sbr';
-        row.innerHTML = '<span class="sbl">' + labels[t] + '</span><div class="sbbg"><div class="sbf ' + t + '" id="pb-' + t + '"></div></div><span class="sbc">' + scores[t] + '/10</span>';
-        barsEl.appendChild(row);
+function renderPlayerHexSvg(playerAxes, avgAxes, accentColor){
+    var cx = 130, cy = 122, maxR = 76;
+    var n = HEX_AXES.length;
+
+    function pt(idx, ratio01){
+        var angle = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
+        var r = maxR * Math.max(0, Math.min(1, ratio01));
+        return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+    }
+    function polyPts(obj){
+        return HEX_AXES.map(function(ax, i){
+            var p = pt(i, (obj[ax.key] || 0) / 100);
+            return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+        }).join(' ');
+    }
+
+    var gridPolys = [0.25, 0.5, 0.75, 1].map(function(lvl){
+        var pts = HEX_AXES.map(function(_, i){
+            var p = pt(i, lvl);
+            return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+        }).join(' ');
+        return '<polygon points="' + pts + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>';
+    }).join('');
+
+    var spokes = HEX_AXES.map(function(ax, i){
+        var outer = pt(i, 1);
+        var lblPt = pt(i, 1.24);
+        var val = playerAxes ? (playerAxes[ax.key] || 0) : 0;
+        var avgV = avgAxes ? (avgAxes[ax.key] || 0) : 0;
+        return (
+            '<line x1="' + cx + '" y1="' + cy + '" x2="' + outer[0].toFixed(1) + '" y2="' + outer[1].toFixed(1) + '" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>' +
+            '<text x="' + lblPt[0].toFixed(1) + '" y="' + lblPt[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" fill="#FDF5E6" font-size="8.5" font-weight="700">' +
+            ax.label + ' ' + val + '/' + avgV + '</text>'
+        );
+    }).join('');
+
+    var avgPoly = avgAxes
+        ? '<polygon points="' + polyPts(avgAxes) + '" fill="rgba(212,168,67,0.16)" stroke="#D4A843" stroke-width="1.5" stroke-dasharray="4 3"/>'
+        : '';
+
+    var userPoly = playerAxes
+        ? '<polygon points="' + polyPts(playerAxes) + '" fill="' + (accentColor || '#2196F3') + '44" stroke="' + (accentColor || '#2196F3') + '" stroke-width="2.5"/>'
+        : '';
+
+    return (
+        '<svg viewBox="0 0 260 244" style="width:100%;max-width:290px;height:auto;display:block;margin:6px auto;">' +
+        gridPolys + spokes + avgPoly + userPoly +
+        '</svg>' +
+        '<div style="display:flex;justify-content:center;gap:14px;font-size:0.74rem;opacity:0.85;">' +
+        '<span><strong style="color:' + (accentColor || '#2196F3') + '">■</strong> You</span>' +
+        '<span><strong style="color:#D4A843">┄</strong> Team Avg</span>' +
+        '</div>'
+    );
+}
+
+function showResult(){
+    db.ref('quiz/players').once('value', function(snap){
+        var allPlayers = snap.val() || {};
+        var sums = { rigor: 0, speed: 0, vision: 0, impact: 0, story: 0, sync: 0 };
+        var teamCount = 0;
+
+        Object.keys(allPlayers).forEach(function(k){
+            var prof = computePlayerHex(allPlayers[k] && allPlayers[k].answers);
+            if(prof){
+                teamCount++;
+                HEX_AXES.forEach(function(ax){ sums[ax.key] += prof.axes[ax.key]; });
+            }
+        });
+
+        var avgAxes = {};
+        HEX_AXES.forEach(function(ax){
+            avgAxes[ax.key] = teamCount > 0 ? Math.round(sums[ax.key] / teamCount) : 50;
+        });
+
+        var myProf = computePlayerHex(answeredQuestions) || { archetypeKey: 'swiss', axes: avgAxes, spread: 0 };
+        var p = ELF_ARCHETYPES[myProf.archetypeKey] || ELF_ARCHETYPES.swiss;
+
+        document.getElementById('ri').textContent = p.icon;
+        document.getElementById('rn').textContent = p.name;
+        document.getElementById('rsts').textContent = p.sub;
+        document.getElementById('rmo').textContent = p.motto;
+        document.getElementById('r-sp').textContent = p.sp;
+        document.getElementById('r-st').textContent = p.st;
+        document.getElementById('r-bs').textContent = p.bs;
+        document.getElementById('r-xs').textContent = p.xs;
+
+        var hexEl = document.getElementById('r-hex');
+        if(hexEl){
+            hexEl.innerHTML = renderPlayerHexSvg(myProf.axes, avgAxes, p.color);
+        }
+
+        var barsEl = document.getElementById('r-bars');
+        if(barsEl){
+            barsEl.innerHTML = '';
+            HEX_AXES.forEach(function(ax){
+                var val = myProf.axes[ax.key] || 0;
+                var row = document.createElement('div');
+                row.className = 'sbr';
+                row.innerHTML =
+                    '<span class="sbl">' + ax.label + '</span>' +
+                    '<div class="sbbg"><div class="sbf" style="width:' + val + '%;background:' + p.color + '"></div></div>' +
+                    '<span class="sbc">' + val + '</span>';
+                barsEl.appendChild(row);
+            });
+        }
+
+        show('s-result');
     });
-    show('s-result');
-    setTimeout(function(){
-        barOrder.forEach(function(t){var b = document.getElementById('pb-' + t); if(b) b.style.width = (scores[t]/10*100) + '%'});
-    },300);
 }
 
 /* ═══ XMAS COSTUME POLL (PLAYER) ═══ */
