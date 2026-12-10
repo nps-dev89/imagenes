@@ -362,33 +362,32 @@ var QS = [
    ]}
 ];
 
-
-/* ═══ PROFILES ═══ */
+/* ═══ PROFILES (ALIGNED WITH HOST) ═══ */
 var PROFILES = {
-crystal:{icon:'🔮',name:'The Crystal Ball Elf',sub:'"The Visionary"',
-  motto:'"The best way to predict the future is to create it"',
-  sp:'You see patterns before they become trends. While others react to today, you\'re mapping tomorrow.',
-  st:'You start with "What if..." and "In 6 months, this means...". You called the PLB wave before anyone blinked.',
-  bs:'Sometimes so focused on the horizon you miss what\'s right in front of you.',
-  xs:'Already bought gifts in October. Has a spreadsheet for 2027 holiday plans. Predicted the ugly sweater. Was right.'},
-magnify:{icon:'🔍',name:'The Magnifying Glass Elf',sub:'"The Detective"',
-  motto:'"In God we trust. All others must bring data."',
-  sp:'You find the number that doesn\'t add up — every single time. When you say "data supports this," people trust it.',
-  st:'You start with "Let me check the source" and "What\'s the base size?". You catch the mix effect everyone else misses.',
-  bs:'Can get lost in details and miss the forest for the trees. Sometimes "directionally correct" is enough.',
-  xs:'Counts exactly how many lights fit on the tree. Knows the optimal cookie-to-guest ratio.'},
-bridge:{icon:'🌉',name:'The Bridge Elf',sub:'"The Connector"',
-  motto:'"The best insight is the one that changes someone\'s mind"',
-  sp:'You make anyone understand and act on any insight. Your storytelling turns spreadsheets into strategies.',
-  st:'You start with "The story here is..." and know which framing lands with Marketing vs Commercial vs Leadership.',
-  bs:'Sometimes you prioritize consensus over uncomfortable truths.',
-  xs:'Makes sure everyone has a drink and feels included. The human glue of every party.'},
-bolt:{icon:'⚡',name:'The Lightning Elf',sub:'"The Executor"',
-  motto:'"Less talking, more doing — the toys won\'t build themselves"',
-  sp:'You turn any brief into a deliverable in record time. While others debate methodology, you\'ve built the first draft.',
-  st:'You start with "What do we do Monday?" and "Who owns the action?". Your to-do list is a weapon.',
-  bs:'Speed can sacrifice depth. Sometimes slowing down IS the fastest path.',
-  xs:'Organized the Secret Santa, booked the restaurant, made the playlist. By November 1st.'}
+  crystal:{icon:'🔮',name:'The Crystal Ball Elf',sub:'"The Visionary"',
+    motto:'"The best way to predict the future is to prepare for it today"',
+    sp:'Sees around corners and spots trends early. Connects macro signals into a compelling future picture.',
+    st:'Starts with "What if..." and forecasts the weather before stepping outside.',
+    bs:'Sometimes skips today\'s details chasing tomorrow\'s patterns.',
+    xs:'Started shopping in October and already planned next year\'s Christmas dinner venue.'},
+  magnify:{icon:'🔍',name:'The Magnifying Glass Elf',sub:'"The Detective"',
+    motto:'"In God we trust. All others must bring data"',
+    sp:'Finds the hidden signal in the noise. Never fooled by surface numbers and asks the sharp second question.',
+    st:'Starts with "Wait — let\'s check the numbers first" and spots typos on restaurant menus.',
+    bs:'Can spend 3 hours validating a number when 80% confidence was already enough.',
+    xs:'Has a spreadsheet comparing gift prices across 4 stores with a pivot table by recipient.'},
+  bridge:{icon:'🌉',name:'The Bridge Elf',sub:'"The Connector"',
+    motto:'"The best insight is the one that changes someone\'s mind"',
+    sp:'Translates complex insights into clear stories that move people. Turns data into decisions across teams.',
+    st:'Starts with "How does this help the team decide?" and remembers everyone\'s coffee order.',
+    bs:'Sometimes spends so much energy aligning everyone that the decision itself waits.',
+    xs:'Organizes the Secret Santa, mediates the menu debate, and makes sure nobody is left out.'},
+  bolt:{icon:'⚡',name:'The Lightning Elf',sub:'"The Executor"',
+    motto:'"Less talking, more doing — the toys won\'t build themselves"',
+    sp:'Turns insight into immediate action. Cuts through complexity and gets things shipped.',
+    st:'Starts with "Let\'s test it tomorrow" and assembles IKEA furniture without reading the instructions.',
+    bs:'Sometimes launches before checking if everyone is on board — or if the data was clean.',
+    xs:'Buys every single gift on December 23rd in 45 minutes — and somehow nails every one.'}
 };
 
 /* ═══ STATE ═══ */
@@ -577,22 +576,45 @@ function renderQuestion(idx){
 
 /* ═══ SHOW RESULT ═══ */
 function showResult(){
-    var maxK = 'crystal', maxV = -1;
-    var types = ['crystal','magnify','bridge','bolt'];
-    types.forEach(function(t){if(scores[t] > maxV){maxV = scores[t]; maxK = t}});
+    var types = ['magnify','bridge','crystal','bolt'];
+    var sorted = types.slice().sort(function(a, b){ return scores[b] - scores[a]; });
+    var maxK = sorted[0];
+    var secK = sorted[1];
+    var topV = scores[maxK];
+    var secV = scores[secK];
+    var lowSum = scores[sorted[2]] + scores[sorted[3]];
+    var spread = topV - scores[sorted[3]];
     var p = PROFILES[maxK];
+
+    var subText = p.sub;
+    var styleText = p.st;
+    var blindText = p.bs;
+
+    if (spread <= 2 && topV <= 4) {
+        subText = p.sub + ' · Balanced All-Rounder';
+        styleText = p.st + ' Your scores are balanced across the board, so you flex your style depending on what the moment calls for.';
+        blindText = p.bs + ' Having no single dominant gear can make it harder to pick a clear default when time is tight.';
+    } else if (secV >= 3 && (topV - secV) <= 2 && lowSum <= 4) {
+        var p2 = PROFILES[secK];
+        subText = p.sub + ' + ' + p2.sub;
+        styleText = p.st + ' With ' + p2.name + ' right behind (' + secV + '/10), you combine two strong instincts (' + maxK + ' + ' + secK + ') that balance each other out.';
+        blindText = p.bs + ' Watch out for tug-of-war moments between ' + p.sub + ' and ' + p2.sub + '.';
+    }
+
     document.getElementById('ri').textContent = p.icon;
     document.getElementById('rn').textContent = p.name;
-    document.getElementById('rsts').textContent = p.sub;
+    document.getElementById('rsts').textContent = subText;
     document.getElementById('rmo').textContent = p.motto;
     document.getElementById('r-sp').textContent = p.sp;
-    document.getElementById('r-st').textContent = p.st;
-    document.getElementById('r-bs').textContent = p.bs;
+    document.getElementById('r-st').textContent = styleText;
+    document.getElementById('r-bs').textContent = blindText;
     document.getElementById('r-xs').textContent = p.xs;
+
+    var barOrder = ['crystal','magnify','bridge','bolt'];
     var labels = {crystal:'🔮 Visionary',magnify:'🔍 Detective',bridge:'🌉 Connector',bolt:'⚡ Executor'};
     var barsEl = document.getElementById('r-bars');
     barsEl.innerHTML = '';
-    types.forEach(function(t){
+    barOrder.forEach(function(t){
         var row = document.createElement('div');
         row.className = 'sbr';
         row.innerHTML = '<span class="sbl">' + labels[t] + '</span><div class="sbbg"><div class="sbf ' + t + '" id="pb-' + t + '"></div></div><span class="sbc">' + scores[t] + '/10</span>';
@@ -600,7 +622,7 @@ function showResult(){
     });
     show('s-result');
     setTimeout(function(){
-        types.forEach(function(t){var b = document.getElementById('pb-' + t); if(b) b.style.width = (scores[t]/10*100) + '%'});
+        barOrder.forEach(function(t){var b = document.getElementById('pb-' + t); if(b) b.style.width = (scores[t]/10*100) + '%'});
     },300);
 }
 
