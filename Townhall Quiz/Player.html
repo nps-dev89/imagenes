@@ -288,59 +288,80 @@ var PARTICIPANTS = [
   {name:"Youssef Hamza",region:"MEU Analytics"}
 ];
 
-/* ═══ QUESTIONS ═══ */
-var QS=[
-{em:'⏰',tx:"It's 5pm on Friday. A 'super urgent' data request arrives. You...",
- opts:[{l:'A',t:'Fire up Excel, smash it out in 20 minutes, send, close laptop',k:'bolt'},
-       {l:'B',t:'Open the source file and start cross-checking every number',k:'magnify'},
-       {l:'C',t:'Already had a draft ready — you saw this coming on Wednesday',k:'crystal'},
-       {l:'D',t:'Call the requester first: "What decision does this need to support?"',k:'bridge'}]},
-{em:'🎁',tx:"Your dream Christmas gift from the I&A Workshop would be...",
- opts:[{l:'A',t:'A team retreat where everyone shares their proudest 2026 moment',k:'bridge'},
-       {l:'B',t:'A crystal ball that shows market trends 6 months ahead',k:'crystal'},
-       {l:'C',t:'A magic wand that auto-generates all decks and presentations',k:'bolt'},
-       {l:'D',t:'An unlimited data license with 10 years of history across all sources',k:'magnify'}]},
-{em:'📊',tx:"You're in a retailer meeting and the data contradicts your story. You...",
- opts:[{l:'A',t:'Ask for 2 minutes to verify which number is correct',k:'magnify'},
-       {l:'B',t:'Acknowledge it, commit to follow-up by EOD, next point',k:'bolt'},
-       {l:'C',t:'Turn it into dialogue: "What are you seeing from your side?"',k:'bridge'},
-       {l:'D',t:'Pivot smoothly — you always have a Plan B narrative ready',k:'crystal'}]},
-{em:'🎬',tx:"If your work style was a Christmas movie, it would be...",
- opts:[{l:'A',t:'Die Hard — fast, decisive, gets the job done',k:'bolt'},
-       {l:'B',t:'A Christmas Carol — you see past, present AND future',k:'crystal'},
-       {l:'C',t:'Home Alone — meticulous traps, nothing escapes you',k:'magnify'},
-       {l:'D',t:'Love Actually — multiple storylines that connect beautifully',k:'bridge'}]},
-{em:'📈',tx:"PLB hits 50% share in your category. Your FIRST reaction is...",
- opts:[{l:'A',t:'"We need to reframe this as OPPORTUNITY, not crisis"',k:'bridge'},
-       {l:'B',t:'"Which retailers? Which segments? Let me break it down"',k:'magnify'},
-       {l:'C',t:'"OK — 3 actions for Monday morning. Go."',k:'bolt'},
-       {l:'D',t:'"I called this 6 months ago — here\'s what happens NEXT"',k:'crystal'}]},
-{em:'🥂',tx:"At the Christmas party, you're most likely to be...",
- opts:[{l:'A',t:"Predicting who'll be dancing on a table by midnight",k:'crystal'},
-       {l:'B',t:'Running the music, organizing Secret Santa, timing speeches',k:'bolt'},
-       {l:'C',t:'Mentally calculating if the bar tab will exceed budget',k:'magnify'},
-       {l:'D',t:'Making sure the shy new team member is part of every conversation',k:'bridge'}]},
-{em:'💻',tx:"You have 47 browser tabs open right now. They're mostly...",
- opts:[{l:'A',t:'Team chat, emails, and 4 presentations for other people',k:'bridge'},
-       {l:'B',t:'Circana, Kantar, Nielsen portals and 3 Excel files',k:'magnify'},
-       {l:'C',t:'Industry trend articles and future outlook reports',k:'crystal'},
-       {l:'D',t:'To-do lists, project trackers, and "how to automate X" tutorials',k:'bolt'}]},
-{em:'🤔',tx:"A colleague presents an insight you disagree with. You...",
- opts:[{l:'A',t:'"What if we look at it from this angle instead?"',k:'crystal'},
-       {l:'B',t:'"I see it differently — here\'s why" — resolve in 2 min',k:'bolt'},
-       {l:'C',t:'Socratic questions that lead them to discover the gap',k:'bridge'},
-       {l:'D',t:'Pull up source data and gently show where numbers diverge',k:'magnify'}]},
-{em:'✨',tx:"If you could have ONE I&A superpower for 2027...",
- opts:[{l:'A',t:'Complete any analysis in half the time with zero errors',k:'bolt'},
-       {l:'B',t:'Make any stakeholder understand AND act on any insight',k:'bridge'},
-       {l:'C',t:'Instantly find any data point across any source in 10 sec',k:'magnify'},
-       {l:'D',t:'See every market shift 6 months before it happens',k:'crystal'}]},
-{em:'🏷️',tx:"Your Workshop Elf motto for 2027 would be...",
- opts:[{l:'A',t:'"Without data, you\'re just another elf with an opinion"',k:'magnify'},
-       {l:'B',t:'"Less talking, more doing — the toys won\'t build themselves"',k:'bolt'},
-       {l:'C',t:'"The future belongs to those who prepare for it today"',k:'crystal'},
-       {l:'D',t:'"The best insight is the one that changes someone\'s mind"',k:'bridge'}]}
+/* ═══ QUESTIONS (SHUFFLED OPTIONS, ALIGNED WITH HOST) ═══ */
+var QS = [
+  {em:'⏰', tx:"It's 5pm on Friday. A 'super urgent' data request arrives. You...",
+   opts:[
+     {l:'A', t:'Call the requester first: "What decision does this need to support?"', k:'bridge'},
+     {l:'B', t:'Fire up Excel, smash it out in 20 minutes, send, close laptop', k:'bolt'},
+     {l:'C', t:'Already had a draft ready — you saw this coming on Wednesday', k:'crystal'},
+     {l:'D', t:'Open the source file and start cross-checking every number', k:'magnify'}
+   ]},
+  {em:'🎁', tx:"Your dream Christmas gift from the I&A Workshop would be...",
+   opts:[
+     {l:'A', t:'An unlimited data license with 10 years of history across all sources', k:'magnify'},
+     {l:'B', t:'A team retreat where everyone shares their proudest 2026 moment', k:'bridge'},
+     {l:'C', t:'A magic wand that auto-generates all decks and presentations', k:'bolt'},
+     {l:'D', t:'A crystal ball that shows market trends 6 months ahead', k:'crystal'}
+   ]},
+  {em:'📊', tx:"You're in a retailer meeting and the data contradicts your story. You...",
+   opts:[
+     {l:'A', t:'Pivot smoothly — you always have a Plan B narrative ready', k:'crystal'},
+     {l:'B', t:'Ask for 2 minutes to verify which number is correct', k:'magnify'},
+     {l:'C', t:'Turn it into dialogue: "What are you seeing from your side?"', k:'bridge'},
+     {l:'D', t:'Acknowledge it, commit to follow-up by EOD, next point', k:'bolt'}
+   ]},
+  {em:'🎬', tx:"If your work style was a Christmas movie, it would be...",
+   opts:[
+     {l:'A', t:'Home Alone — meticulous traps, nothing escapes you', k:'magnify'},
+     {l:'B', t:'Love Actually — multiple storylines that connect beautifully', k:'bridge'},
+     {l:'C', t:'Die Hard — fast, decisive, gets the job done', k:'bolt'},
+     {l:'D', t:'A Christmas Carol — you see past, present AND future', k:'crystal'}
+   ]},
+  {em:'📈', tx:"PLB hits 50% share in your category. Your FIRST reaction is...",
+   opts:[
+     {l:'A', t:'"OK — 3 actions for Monday morning. Go."', k:'bolt'},
+     {l:'B', t:'"I called this 6 months ago — here\'s what happens NEXT"', k:'crystal'},
+     {l:'C', t:'"Which retailers? Which segments? Let me break it down"', k:'magnify'},
+     {l:'D', t:'"We need to reframe this as OPPORTUNITY, not crisis"', k:'bridge'}
+   ]},
+  {em:'🥂', tx:"At the Christmas party, you're most likely to be...",
+   opts:[
+     {l:'A', t:'Making sure the shy new team member is part of every conversation', k:'bridge'},
+     {l:'B', t:'Mentally calculating if the bar tab will exceed budget', k:'magnify'},
+     {l:'C', t:"Predicting who'll be dancing on a table by midnight", k:'crystal'},
+     {l:'D', t:'Running the music, organizing Secret Santa, timing speeches', k:'bolt'}
+   ]},
+  {em:'💻', tx:"You have 47 browser tabs open right now. They're mostly...",
+   opts:[
+     {l:'A', t:'To-do lists, project trackers, and "how to automate X" tutorials', k:'bolt'},
+     {l:'B', t:'Circana, Kantar, Nielsen portals and 3 Excel files', k:'magnify'},
+     {l:'C', t:'Team chat, emails, and 4 presentations for other people', k:'bridge'},
+     {l:'D', t:'Industry trend articles and future outlook reports', k:'crystal'}
+   ]},
+  {em:'🤔', tx:"A colleague presents an insight you disagree with. You...",
+   opts:[
+     {l:'A', t:'Pull up source data and gently show where numbers diverge', k:'magnify'},
+     {l:'B', t:'"What if we look at it from this angle instead?"', k:'crystal'},
+     {l:'C', t:'"I see it differently — here\'s why" — resolve in 2 min', k:'bolt'},
+     {l:'D', t:'Socratic questions that lead them to discover the gap', k:'bridge'}
+   ]},
+  {em:'✨', tx:"If you could have ONE I&A superpower for 2027...",
+   opts:[
+     {l:'A', t:'Make any stakeholder understand AND act on any insight', k:'bridge'},
+     {l:'B', t:'See every market shift 6 months before it happens', k:'crystal'},
+     {l:'C', t:'Complete any analysis in half the time with zero errors', k:'bolt'},
+     {l:'D', t:'Instantly find any data point across any source in 10 sec', k:'magnify'}
+   ]},
+  {em:'🏷️', tx:"Your Workshop Elf motto for 2027 would be...",
+   opts:[
+     {l:'A', t:'"Less talking, more doing — the toys won\'t build themselves"', k:'bolt'},
+     {l:'B', t:'"The best insight is the one that changes someone\'s mind"', k:'bridge'},
+     {l:'C', t:'"Without data, you\'re just another elf with an opinion"', k:'magnify'},
+     {l:'D', t:'"The future belongs to those who prepare for it today"', k:'crystal'}
+   ]}
 ];
+
 
 /* ═══ PROFILES ═══ */
 var PROFILES = {
