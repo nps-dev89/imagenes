@@ -773,8 +773,8 @@ function showResult(){
             avgAxes[ax.key] = teamCount > 0 ? Math.round(sums[ax.key] / teamCount) : 50;
         });
 
-        var myProf = computePlayerHex(answeredQuestions) || { archetypeKey: 'swiss', axes: avgAxes, spread: 0 };
-        var p = ELF_ARCHETYPES[myProf.archetypeKey] || ELF_ARCHETYPES.swiss;
+var storedAnswers = (myId && allPlayers[myId] && allPlayers[myId].answers) ? allPlayers[myId].answers : answeredQuestions;
+        var myProf = computePlayerHex(storedAnswers) || computePlayerHex(answeredQuestions) || { archetypeKey: 'swiss', axes: avgAxes, spread: 0 };        var p = ELF_ARCHETYPES[myProf.archetypeKey] || ELF_ARCHETYPES.swiss;
 
         document.getElementById('ri').textContent = p.icon;
         document.getElementById('rn').textContent = p.name;
