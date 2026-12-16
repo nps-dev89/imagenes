@@ -503,11 +503,14 @@
     }
   ];
 
-  const MAX_POINTS = 10;
+const MAX_POINTS = 10;
   let role = null;
   let players = {};
   let myPlayerId = null;
   let currentQ = 0;
+  let currentPhase = 'lobby';
+  let isRevealing = false;
+  let questionOpenedAt = 0;
   let timerInterval = null;
   let lastRenderedQuestionKey = null;
   let lastRenderedRevealKey = null;
@@ -621,6 +624,9 @@
   async function resetPlayersForQuestion() {
     const updates = {};
     Object.keys(players).forEach(id => {
+      players[id].currentAnswer = -1;
+      players[id].answerTime = 0;
+      players[id].lastPoints = 0;
       updates[`players/${id}/currentAnswer`] = -1;
       updates[`players/${id}/answerTime`] = 0;
       updates[`players/${id}/lastPoints`] = 0;
@@ -632,6 +638,7 @@
 
   async function hostStartQuiz() {
     currentQ = 0;
+    isRevealing = false;
     lastRenderedQuestionKey = null;
     await resetPlayersForQuestion();
     await set(stateRef, {
@@ -644,6 +651,7 @@
 
   async function showHostQuestion(qIndex) {
     currentQ = qIndex;
+    isRevealing = false;
     lastRenderedQuestionKey = null;
     await resetPlayersForQuestion();
     await set(stateRef, {
@@ -656,6 +664,9 @@
 
   function renderHostQuestionView(qIndex, startedAt, duration) {
     const q = QUESTIONS[qIndex];
+    questionOpenedAt = Date.now();
+    isRevealing = false;
+
     document.getElementById('host-q-header').textContent = `Question ${qIndex + 1} of ${QUESTIONS.length}`;
     document.getElementById('host-q-emoji').textContent = q.emoji;
     document.getElementById('host-q-text').textContent = q.text;
@@ -673,7 +684,7 @@
     showScreen('screen-host-question');
     updateHostAnswerCount();
     runSyncedTimer(startedAt, duration, 'host-timer-bar', 'host-timer-text', () => {
-      if (role === 'host') hostReveal();
+      if (role === 'host' && currentPhase === 'question') hostReveal();
     });
   }
 
@@ -685,42 +696,31 @@
     if (summaryEl) {
       summaryEl.textContent = `${answered} / ${total} answered`;
     }
-    if (role === 'host' && answered >= total && total > 0) {
+
+    // Solo auto-revelar si realmente estamos en fase 'question', no estamos revelando ya,
+    // y ha pasado al menos 1 segundo desde que se abrió la pregunta
+    if (
+      role === 'host' &&
+      currentPhase === 'question' &&
+      !isRevealing &&
+      Date.now() - questionOpenedAt > 1000 &&
+      answered >= total &&
+      total > 0
+    ) {
       clearInterval(timerInterval);
       setTimeout(() => {
-        if (role === 'host') hostReveal();
+        if (role === 'host' && currentPhase === 'question' && !isRevealing) {
+          hostReveal();
+        }
       }, 500);
     }
   }
 
-  function runSyncedTimer(startedAt, duration, barId, textId, onTimeUp) {
-    clearInterval(timerInterval);
-    const bar = document.getElementById(barId);
-    const text = document.getElementById(textId);
-    const start = startedAt || Date.now();
-
-    function tick() {
-      const elapsedSec = Math.floor((Date.now() - start) / 1000);
-      const remaining = Math.max(0, duration - elapsedSec);
-      if (text) {
-        text.textContent = remaining;
-        text.style.color = remaining <= 5 ? '#ff6b6b' : '#ffd93d';
-      }
-      if (bar) {
-        bar.style.width = `${(remaining / duration) * 100}%`;
-      }
-      if (remaining <= 0) {
-        clearInterval(timerInterval);
-        if (onTimeUp) onTimeUp();
-      }
-    }
-
-    tick();
-    timerInterval = setInterval(tick, 500);
-  }
-
   async function hostReveal() {
+    if (isRevealing) return;
+    isRevealing = true;
     clearInterval(timerInterval);
+
     const q = QUESTIONS[currentQ];
     const updates = {};
 
@@ -982,12 +982,14 @@
     const state = snapshot.val();
     if (!state || !role) return;
 
+    currentPhase = state.phase;
     currentQ = typeof state.qIndex === 'number' ? state.qIndex : 0;
     const q = QUESTIONS[currentQ];
     const duration = state.duration || (q ? q.time : 20);
     const startedAt = state.questionStartAt || Date.now();
 
     if (state.phase === 'lobby') {
+      isRevealing = false;
       lastRenderedQuestionKey = null;
       lastRenderedRevealKey = null;
       if (role === 'player') {
@@ -1016,9 +1018,11 @@
         }
       }
     } else if (state.phase === 'leaderboard') {
+      isRevealing = false;
       clearInterval(timerInterval);
       renderLeaderboardView(currentQ);
     } else if (state.phase === 'final') {
+      isRevealing = false;
       clearInterval(timerInterval);
       renderFinalLeaderboard();
     }
