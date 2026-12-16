@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +17,6 @@
     overflow-x: hidden;
   }
 
-  /* Christmas lights bar at top */
   .xmas-lights {
     position: fixed; top: 0; left: 0; width: 100%; height: 6px;
     z-index: 3; pointer-events: none;
@@ -32,7 +30,6 @@
     box-shadow: 0 0 10px rgba(255,0,0,0.4), 0 0 20px rgba(0,204,0,0.3), 0 0 15px rgba(255,215,0,0.3);
   }
 
-  /* Snow layer 1 */
   .snow {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 0;
@@ -56,7 +53,6 @@
     background-size: 300px 400px;
   }
 
-  /* Snow layer 2 */
   .snow2 {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 0;
@@ -72,7 +68,6 @@
     background-size: 250px 350px;
   }
 
-  /* Festive bokeh glow */
   .bokeh {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 0;
@@ -85,7 +80,6 @@
       radial-gradient(60px 60px at 90% 85%, rgba(0,200,0,0.06), transparent);
   }
 
-  /* Falling Christmas items */
   .falling-items {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 0; overflow: hidden;
@@ -292,7 +286,6 @@
 <div class="snow2"></div>
 <div class="bokeh"></div>
 
-<!-- Falling Christmas items -->
 <div class="falling-items">
   <span class="fall-item sway" style="left:3%;--dur:14s;--delay:0s;--opa:0.45;--rot:360deg;font-size:30px;">🍪</span>
   <span class="fall-item" style="left:10%;--dur:18s;--delay:2s;--opa:0.35;--rot:180deg;font-size:24px;">🎄</span>
@@ -326,8 +319,8 @@
     <div class="welcome-title">I&A Christmas Quiz 2026</div>
     <div class="welcome-sub">Get ready for some festive fun!</div>
     <div style="font-size:1.5em; margin-bottom:20px;">🎅 🦌 🎁 ❄️ ⛄ 🌟</div>
-    <button class="btn btn-primary" onclick="startAsHost()">🎅 I'm the Host</button>
-    <button class="btn btn-purple" onclick="showJoin()">🎮 Join as Player</button>
+    <button class="btn btn-primary" id="btn-host">🎅 I'm the Host</button>
+    <button class="btn btn-purple" id="btn-show-join">🎮 Join as Player</button>
   </div>
 
   <!-- SCREEN: Host Lobby -->
@@ -341,7 +334,7 @@
     </div>
     <div class="player-count" id="host-player-count">0 players joined</div>
     <div class="lobby-players" id="host-player-list"></div>
-    <button class="btn btn-green" onclick="hostStartQuiz()" id="btn-start-quiz" style="display:none;">🚀 Start Quiz!</button>
+    <button class="btn btn-green" id="btn-start-quiz" style="display:none;">🚀 Start Quiz!</button>
   </div>
 
   <!-- SCREEN: Player Join -->
@@ -349,9 +342,9 @@
     <div style="font-size:3em; margin-bottom:10px;">🎮</div>
     <div class="welcome-title" style="font-size:1.8em;">Join the Quiz!</div>
     <div style="margin:20px 0;">
-      <input type="text" class="join-input" id="player-name-input" placeholder="Enter your name" maxlength="20" onkeydown="if(event.key==='Enter')joinGame()">
+      <input type="text" class="join-input" id="player-name-input" placeholder="Enter your name" maxlength="20">
     </div>
-    <button class="btn btn-green" onclick="joinGame()">Join! 🎉</button>
+    <button class="btn btn-green" id="btn-join">Join! 🎉</button>
   </div>
 
   <!-- SCREEN: Player Waiting -->
@@ -412,7 +405,7 @@
     <div class="q-header" id="reveal-q-header">Question 1 of 8</div>
     <div class="q-text" id="reveal-q-text" style="font-size:1.1em;"></div>
     <div class="answers-grid" id="reveal-answers-grid" style="margin-bottom:20px;"></div>
-    <button class="btn btn-primary" onclick="showLeaderboard()">📊 Show Leaderboard</button>
+    <button class="btn btn-primary" id="btn-show-lb">📊 Show Leaderboard</button>
   </div>
 
   <!-- SCREEN: Leaderboard -->
@@ -421,7 +414,7 @@
     <div class="lb-title">Top 5 Leaderboard</div>
     <div class="q-header" id="lb-q-header" style="margin-bottom:15px;"></div>
     <div class="leaderboard" id="leaderboard-list"></div>
-    <button class="btn btn-green" onclick="nextQuestion()" id="btn-next-q">Next Question ➡️</button>
+    <button class="btn btn-green" id="btn-next-q">Next Question ➡️</button>
   </div>
 
   <!-- SCREEN: Final -->
@@ -433,14 +426,37 @@
       <div style="font-size:2.5em; margin:5px 0 15px;">🎅🦌🎁🌟❄️⛄</div>
       <div class="winner-name" id="final-winner"></div>
       <div class="leaderboard" id="final-leaderboard"></div>
-      <button class="btn btn-purple" onclick="location.reload()">🔄 Play Again</button>
+      <button class="btn btn-purple" id="btn-play-again">🔄 Play Again</button>
     </div>
   </div>
 
 </div>
 
-<script>
-  var QUESTIONS = [
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "<GOOGLE_API_KEY>",
+    authDomain: "sce-ia-and-cx-quiz.firebaseapp.com",
+    databaseURL: "https://sce-ia-and-cx-quiz-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "sce-ia-and-cx-quiz",
+    storageBucket: "sce-ia-and-cx-quiz.firebasestorage.app",
+    messagingSenderId: "389170356978",
+    appId: "1:389170356978:web:5bfc958c39af59b3e5a66b",
+    measurementId: "G-E4S2MLJRFT"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Puedes cambiar el código de sala si quieres hacer varias partidas sin pisar datos
+  const ROOM_ID = "xmas-2026";
+  const roomRef = ref(db, `rooms/${ROOM_ID}`);
+  const playersRef = ref(db, `rooms/${ROOM_ID}/players`);
+  const stateRef = ref(db, `rooms/${ROOM_ID}/state`);
+
+  const QUESTIONS = [
     {
       emoji: "🤖",
       text: "AI tools and most importantly Synthetic Personas have been popping up everywhere in 2026! How many do you think were created? Hint: Not just SCE but at MEU level!",
@@ -491,269 +507,541 @@
     }
   ];
 
-  var TIME_LIMIT = 20;
-  var MAX_POINTS = 10;
-  var role = null;
-  var players = {};
-  var myPlayerId = null;
-  var currentQ = 0;
-  var timerInterval = null;
-  var timeLeft = TIME_LIMIT;
-  var questionStartTime = 0;
-  var channel = null;
-
-  try {
-    channel = new BroadcastChannel('xmas-quiz-2026');
-    channel.onmessage = function(e) { handleMessage(e.data); };
-  } catch(ex) {}
-
-  function broadcast(msg) { if (channel) channel.postMessage(msg); }
-
-  function handleMessage(msg) {
-    switch(msg.type) {
-      case 'player-joined':
-        players[msg.id] = { name: msg.name, score: 0, currentAnswer: -1, answerTime: 0 };
-        updateLobby(); break;
-      case 'quiz-start':
-        if (role === 'player') { showScreen('screen-player-question'); loadPlayerQuestion(0); } break;
-      case 'show-question':
-        currentQ = msg.qIndex;
-        if (role === 'player') { showScreen('screen-player-question'); loadPlayerQuestion(msg.qIndex); } break;
-      case 'player-answer':
-        if (role === 'host' && players[msg.id]) {
-          players[msg.id].currentAnswer = msg.answer;
-          players[msg.id].answerTime = msg.time;
-          updateHostAnswerCount();
-        } break;
-      case 'time-up':
-        if (role === 'player') { clearInterval(timerInterval); disablePlayerAnswers(); } break;
-      case 'reveal':
-        if (role === 'player') { showPlayerResult(msg.qIndex); } break;
-      case 'final':
-        if (role === 'player') {
-          if (msg.players) { Object.keys(msg.players).forEach(function(id) { if (players[id]) players[id].score = msg.players[id].score; }); }
-          showScreen('screen-final'); renderFinalLeaderboard();
-        } break;
-    }
-  }
+  const MAX_POINTS = 10;
+  let role = null;
+  let players = {};
+  let myPlayerId = null;
+  let currentQ = 0;
+  let timerInterval = null;
+  let lastRenderedQuestionKey = null;
+  let lastRenderedRevealKey = null;
 
   function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
   }
 
-  function startAsHost() { role = 'host'; showScreen('screen-host-lobby'); generateQR(); }
-
   function generateQR() {
-    var url = window.location.href.split('?')[0] + '?join=1';
+    const url = window.location.href.split('?')[0] + '?join=1';
     document.getElementById('qr-link-text').textContent = url;
-    var canvas = document.getElementById('qr-canvas');
-    var ctx = canvas.getContext('2d');
-    var size = 200; canvas.width = size; canvas.height = size;
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size); ctx.fillStyle = '#4F2170';
-    var hash = 0;
-    for (var i = 0; i < url.length; i++) { hash = ((hash << 5) - hash) + url.charCodeAt(i); hash |= 0; }
-    var modules = 21, cellSize = Math.floor(size / (modules + 2)), offset = Math.floor((size - cellSize * modules) / 2);
+    const canvas = document.getElementById('qr-canvas');
+    const ctx = canvas.getContext('2d');
+    const size = 200;
+    canvas.width = size;
+    canvas.height = size;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#4F2170';
+
+    let hash = 0;
+    for (let i = 0; i < url.length; i++) {
+      hash = ((hash << 5) - hash) + url.charCodeAt(i);
+      hash |= 0;
+    }
+
+    const modules = 21;
+    const cellSize = Math.floor(size / (modules + 2));
+    const offset = Math.floor((size - cellSize * modules) / 2);
+
     function drawFinder(x, y) {
       ctx.fillStyle = '#4F2170';
       ctx.fillRect(offset + x * cellSize, offset + y * cellSize, 7 * cellSize, 7 * cellSize);
       ctx.fillStyle = '#fff';
-      ctx.fillRect(offset + (x+1) * cellSize, offset + (y+1) * cellSize, 5 * cellSize, 5 * cellSize);
+      ctx.fillRect(offset + (x + 1) * cellSize, offset + (y + 1) * cellSize, 5 * cellSize, 5 * cellSize);
       ctx.fillStyle = '#4F2170';
-      ctx.fillRect(offset + (x+2) * cellSize, offset + (y+2) * cellSize, 3 * cellSize, 3 * cellSize);
+      ctx.fillRect(offset + (x + 2) * cellSize, offset + (y + 2) * cellSize, 3 * cellSize, 3 * cellSize);
     }
-    drawFinder(0, 0); drawFinder(14, 0); drawFinder(0, 14);
-    var seed = Math.abs(hash);
-    for (var r = 0; r < modules; r++) {
-      for (var c = 0; c < modules; c++) {
+
+    drawFinder(0, 0);
+    drawFinder(14, 0);
+    drawFinder(0, 14);
+
+    let seed = Math.abs(hash);
+    for (let r = 0; r < modules; r++) {
+      for (let c = 0; c < modules; c++) {
         if ((r < 8 && c < 8) || (r < 8 && c > 12) || (r > 12 && c < 8)) continue;
         seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        if (seed % 3 !== 0) ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+        if (seed % 3 !== 0) {
+          ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+        }
       }
     }
-    ctx.fillStyle = '#fff'; ctx.fillRect(offset + 8 * cellSize, offset + 8 * cellSize, 5 * cellSize, 5 * cellSize);
-    ctx.font = (cellSize * 4) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(offset + 8 * cellSize, offset + 8 * cellSize, 5 * cellSize, 5 * cellSize);
+    ctx.font = (cellSize * 4) + 'px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillText('\uD83C\uDF84', offset + 10.5 * cellSize, offset + 10.5 * cellSize);
   }
 
   function updateLobby() {
-    var names = Object.values(players).map(function(p) { return p.name; });
-    var count = names.length;
-    var chips = names.map(function(n) { return '<span class="player-chip">' + n + '</span>'; }).join('');
-    var label = count + ' player' + (count !== 1 ? 's' : '') + ' joined';
-    var hl = document.getElementById('host-player-list'), hc = document.getElementById('host-player-count');
-    if (hl) { hc.textContent = label; hl.innerHTML = chips; document.getElementById('btn-start-quiz').style.display = count > 0 ? 'inline-block' : 'none'; }
-    var wl = document.getElementById('waiting-player-list'), wc = document.getElementById('waiting-player-count');
-    if (wl) { wc.textContent = label; wl.innerHTML = chips; }
+    const names = Object.values(players).map(p => p.name);
+    const count = names.length;
+    const chips = names.map(n => `<span class="player-chip">${escapeHtml(n)}</span>`).join('');
+    const label = `${count} player${count !== 1 ? 's' : ''} joined`;
+
+    const hl = document.getElementById('host-player-list');
+    const hc = document.getElementById('host-player-count');
+    if (hl && hc) {
+      hc.textContent = label;
+      hl.innerHTML = chips;
+      document.getElementById('btn-start-quiz').style.display = count > 0 ? 'inline-block' : 'none';
+    }
+
+    const wl = document.getElementById('waiting-player-list');
+    const wc = document.getElementById('waiting-player-count');
+    if (wl && wc) {
+      wc.textContent = label;
+      wl.innerHTML = chips;
+    }
   }
 
-  function hostStartQuiz() { currentQ = 0; broadcast({ type: 'quiz-start' }); showHostQuestion(0); }
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-  function showHostQuestion(qIndex) {
-    currentQ = qIndex; var q = QUESTIONS[qIndex];
-    Object.keys(players).forEach(function(id) { players[id].currentAnswer = -1; players[id].answerTime = 0; });
-    document.getElementById('host-q-header').textContent = 'Question ' + (qIndex + 1) + ' of ' + QUESTIONS.length;
+  async function startAsHost() {
+    role = 'host';
+    lastRenderedQuestionKey = null;
+    lastRenderedRevealKey = null;
+    await set(roomRef, {
+      players: {},
+      state: {
+        phase: 'lobby',
+        qIndex: 0,
+        questionStartAt: null,
+        duration: QUESTIONS[0].time
+      }
+    });
+    showScreen('screen-host-lobby');
+    generateQR();
+  }
+
+  async function resetPlayersForQuestion() {
+    const updates = {};
+    Object.keys(players).forEach(id => {
+      updates[`players/${id}/currentAnswer`] = -1;
+      updates[`players/${id}/answerTime`] = 0;
+      updates[`players/${id}/lastPoints`] = 0;
+    });
+    if (Object.keys(updates).length > 0) {
+      await update(roomRef, updates);
+    }
+  }
+
+  async function hostStartQuiz() {
+    currentQ = 0;
+    lastRenderedQuestionKey = null;
+    await resetPlayersForQuestion();
+    await set(stateRef, {
+      phase: 'question',
+      qIndex: 0,
+      questionStartAt: Date.now(),
+      duration: QUESTIONS[0].time
+    });
+  }
+
+  async function showHostQuestion(qIndex) {
+    currentQ = qIndex;
+    lastRenderedQuestionKey = null;
+    await resetPlayersForQuestion();
+    await set(stateRef, {
+      phase: 'question',
+      qIndex: qIndex,
+      questionStartAt: Date.now(),
+      duration: QUESTIONS[qIndex].time
+    });
+  }
+
+  function renderHostQuestionView(qIndex, startedAt, duration) {
+    const q = QUESTIONS[qIndex];
+    document.getElementById('host-q-header').textContent = `Question ${qIndex + 1} of ${QUESTIONS.length}`;
     document.getElementById('host-q-emoji').textContent = q.emoji;
     document.getElementById('host-q-text').textContent = q.text;
-    var grid = document.getElementById('host-answers-grid'); grid.innerHTML = '';
-    q.answers.forEach(function(a, i) { var btn = document.createElement('div'); btn.className = 'answer-btn a' + i; btn.textContent = a; btn.style.cursor = 'default'; grid.appendChild(btn); });
-    document.getElementById('host-answers-summary').textContent = '0 / ' + Object.keys(players).length + ' answered';
-    showScreen('screen-host-question'); broadcast({ type: 'show-question', qIndex: qIndex });
-    startHostTimer(qIndex); questionStartTime = Date.now();
+
+    const grid = document.getElementById('host-answers-grid');
+    grid.innerHTML = '';
+    q.answers.forEach((a, i) => {
+      const btn = document.createElement('div');
+      btn.className = `answer-btn a${i}`;
+      btn.textContent = a;
+      btn.style.cursor = 'default';
+      grid.appendChild(btn);
+    });
+
+    showScreen('screen-host-question');
+    updateHostAnswerCount();
+    runSyncedTimer(startedAt, duration, 'host-timer-bar', 'host-timer-text', () => {
+      if (role === 'host') hostReveal();
+    });
   }
 
   function updateHostAnswerCount() {
-    var answered = Object.values(players).filter(function(p) { return p.currentAnswer >= 0; }).length;
-    var total = Object.keys(players).length;
-    document.getElementById('host-answers-summary').textContent = answered + ' / ' + total + ' answered';
-    if (answered >= total && total > 0) { clearInterval(timerInterval); setTimeout(function() { hostReveal(); }, 500); }
+    const list = Object.values(players);
+    const answered = list.filter(p => typeof p.currentAnswer === 'number' && p.currentAnswer >= 0).length;
+    const total = list.length;
+    const summaryEl = document.getElementById('host-answers-summary');
+    if (summaryEl) {
+      summaryEl.textContent = `${answered} / ${total} answered`;
+    }
+    if (role === 'host' && answered >= total && total > 0) {
+      clearInterval(timerInterval);
+      setTimeout(() => {
+        if (role === 'host') hostReveal();
+      }, 500);
+    }
   }
 
-  function startHostTimer(qIndex) {
-    timeLeft = QUESTIONS[qIndex].time;
-    var bar = document.getElementById('host-timer-bar'), text = document.getElementById('host-timer-text');
-    bar.style.width = '100%'; text.textContent = timeLeft; text.style.color = '#ffd93d';
+  function runSyncedTimer(startedAt, duration, barId, textId, onTimeUp) {
     clearInterval(timerInterval);
-    timerInterval = setInterval(function() {
-      timeLeft--; text.textContent = timeLeft;
-      bar.style.width = (timeLeft / QUESTIONS[qIndex].time * 100) + '%';
-      text.style.color = timeLeft <= 5 ? '#ff6b6b' : '#ffd93d';
-      if (timeLeft <= 0) { clearInterval(timerInterval); broadcast({ type: 'time-up' }); setTimeout(function() { hostReveal(); }, 1000); }
-    }, 1000);
+    const bar = document.getElementById(barId);
+    const text = document.getElementById(textId);
+    const start = startedAt || Date.now();
+
+    function tick() {
+      const elapsedSec = Math.floor((Date.now() - start) / 1000);
+      const remaining = Math.max(0, duration - elapsedSec);
+      if (text) {
+        text.textContent = remaining;
+        text.style.color = remaining <= 5 ? '#ff6b6b' : '#ffd93d';
+      }
+      if (bar) {
+        bar.style.width = `${(remaining / duration) * 100}%`;
+      }
+      if (remaining <= 0) {
+        clearInterval(timerInterval);
+        if (onTimeUp) onTimeUp();
+      }
+    }
+
+    tick();
+    timerInterval = setInterval(tick, 500);
   }
 
-  function hostReveal() {
-    var q = QUESTIONS[currentQ];
-    Object.keys(players).forEach(function(id) {
-      var p = players[id];
-      if (q.correct.indexOf(p.currentAnswer) !== -1) {
-        var timeTaken = p.answerTime || q.time;
-        var timeRatio = Math.max(0, 1 - (timeTaken / q.time));
-        p.lastPoints = Math.round(MAX_POINTS * (0.5 + 0.5 * timeRatio));
-        p.score += p.lastPoints;
-      } else { p.lastPoints = 0; }
+  async function hostReveal() {
+    clearInterval(timerInterval);
+    const q = QUESTIONS[currentQ];
+    const updates = {};
+
+    Object.keys(players).forEach(id => {
+      const p = players[id];
+      const ans = typeof p.currentAnswer === 'number' ? p.currentAnswer : -1;
+      let points = 0;
+      if (q.correct.indexOf(ans) !== -1) {
+        const timeTaken = typeof p.answerTime === 'number' && p.answerTime > 0 ? p.answerTime : q.time;
+        const timeRatio = Math.max(0, 1 - (timeTaken / q.time));
+        points = Math.round(MAX_POINTS * (0.5 + 0.5 * timeRatio));
+      }
+      updates[`players/${id}/lastPoints`] = points;
+      updates[`players/${id}/score`] = (p.score || 0) + points;
     });
-    broadcast({ type: 'reveal', qIndex: currentQ });
-    document.getElementById('reveal-q-header').textContent = 'Question ' + (currentQ + 1) + ' of ' + QUESTIONS.length;
+
+    if (Object.keys(updates).length > 0) {
+      await update(roomRef, updates);
+    }
+
+    await update(stateRef, {
+      phase: 'reveal',
+      qIndex: currentQ
+    });
+  }
+
+  function renderHostReveal(qIndex) {
+    const q = QUESTIONS[qIndex];
+    document.getElementById('reveal-q-header').textContent = `Question ${qIndex + 1} of ${QUESTIONS.length}`;
     document.getElementById('reveal-q-text').textContent = q.text;
-    var grid = document.getElementById('reveal-answers-grid'); grid.innerHTML = '';
-    q.answers.forEach(function(a, i) {
-      var btn = document.createElement('div'); btn.className = 'answer-btn a' + i;
-      if (q.correct.indexOf(i) !== -1) { btn.classList.add('correct-reveal'); btn.textContent = '\u2705 ' + a; }
-      else { btn.classList.add('wrong-reveal'); btn.textContent = a; }
-      btn.style.cursor = 'default'; grid.appendChild(btn);
+
+    const grid = document.getElementById('reveal-answers-grid');
+    grid.innerHTML = '';
+    q.answers.forEach((a, i) => {
+      const btn = document.createElement('div');
+      btn.className = `answer-btn a${i}`;
+      if (q.correct.indexOf(i) !== -1) {
+        btn.classList.add('correct-reveal');
+        btn.textContent = '\u2705 ' + a;
+      } else {
+        btn.classList.add('wrong-reveal');
+        btn.textContent = a;
+      }
+      btn.style.cursor = 'default';
+      grid.appendChild(btn);
     });
+
     showScreen('screen-host-reveal');
   }
 
-  function showLeaderboard() {
-    var sorted = Object.entries(players).map(function(e) { return { name: e[1].name, score: e[1].score }; }).sort(function(a, b) { return b.score - a.score; }).slice(0, 5);
-    document.getElementById('lb-q-header').textContent = 'After Question ' + (currentQ + 1) + ' of ' + QUESTIONS.length;
-    var list = document.getElementById('leaderboard-list'); list.innerHTML = '';
-    sorted.forEach(function(p, i) {
-      var row = document.createElement('div');
-      row.className = 'lb-row ' + (i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other');
-      var medal = i === 0 ? '\uD83E\uDD47' : i === 1 ? '\uD83E\uDD48' : i === 2 ? '\uD83E\uDD49' : '#' + (i + 1);
-      row.innerHTML = '<span class="lb-rank">' + medal + '</span><span class="lb-name">' + p.name + '</span><span class="lb-score">' + p.score + ' pts</span>';
+  async function showLeaderboard() {
+    await update(stateRef, {
+      phase: 'leaderboard',
+      qIndex: currentQ
+    });
+  }
+
+  function renderLeaderboardView(qIndex) {
+    const sorted = Object.values(players)
+      .map(p => ({ name: p.name, score: p.score || 0 }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5);
+
+    document.getElementById('lb-q-header').textContent = `After Question ${qIndex + 1} of ${QUESTIONS.length}`;
+    const list = document.getElementById('leaderboard-list');
+    list.innerHTML = '';
+
+    sorted.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = `lb-row ${i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other'}`;
+      const medal = i === 0 ? '\uD83E\uDD47' : i === 1 ? '\uD83E\uDD48' : i === 2 ? '\uD83E\uDD49' : `#${i + 1}`;
+      row.innerHTML = `<span class="lb-rank">${medal}</span><span class="lb-name">${escapeHtml(p.name)}</span><span class="lb-score">${p.score} pts</span>`;
       list.appendChild(row);
     });
-    var btnNext = document.getElementById('btn-next-q');
-    if (currentQ >= QUESTIONS.length - 1) { btnNext.textContent = '\uD83C\uDF84 Final Results!'; btnNext.onclick = showFinalResults; }
-    else { btnNext.textContent = 'Next Question \u27A1\uFE0F'; btnNext.onclick = nextQuestion; }
+
+    const btnNext = document.getElementById('btn-next-q');
+    if (role === 'host') {
+      btnNext.style.display = 'inline-block';
+      if (qIndex >= QUESTIONS.length - 1) {
+        btnNext.textContent = '\uD83C\uDF84 Final Results!';
+        btnNext.onclick = showFinalResults;
+      } else {
+        btnNext.textContent = 'Next Question \u27A1\uFE0F';
+        btnNext.onclick = nextQuestion;
+      }
+    } else {
+      btnNext.style.display = 'none';
+    }
+
     showScreen('screen-leaderboard');
   }
 
-  function nextQuestion() { currentQ++; if (currentQ < QUESTIONS.length) showHostQuestion(currentQ); else showFinalResults(); }
+  async function nextQuestion() {
+    const nextIdx = currentQ + 1;
+    if (nextIdx < QUESTIONS.length) {
+      await showHostQuestion(nextIdx);
+    } else {
+      await showFinalResults();
+    }
+  }
 
-  function showFinalResults() {
-    var finalMsg = { type: 'final', players: {} };
-    Object.keys(players).forEach(function(id) { finalMsg.players[id] = { score: players[id].score }; });
-    broadcast(finalMsg); renderFinalLeaderboard(); showScreen('screen-final');
+  async function showFinalResults() {
+    await update(stateRef, {
+      phase: 'final'
+    });
   }
 
   function renderFinalLeaderboard() {
-    var sorted = Object.entries(players).map(function(e) { return { name: e[1].name, score: e[1].score }; }).sort(function(a, b) { return b.score - a.score; });
-    if (sorted.length > 0) document.getElementById('final-winner').textContent = '\uD83D\uDC51 ' + sorted[0].name + ' \u2014 ' + sorted[0].score + ' pts';
-    var list = document.getElementById('final-leaderboard'); list.innerHTML = '';
-    sorted.forEach(function(p, i) {
-      var row = document.createElement('div');
-      row.className = 'lb-row ' + (i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other');
-      var medal = i === 0 ? '\uD83E\uDD47' : i === 1 ? '\uD83E\uDD48' : i === 2 ? '\uD83E\uDD49' : '#' + (i + 1);
-      row.innerHTML = '<span class="lb-rank">' + medal + '</span><span class="lb-name">' + p.name + '</span><span class="lb-score">' + p.score + ' pts</span>';
+    const sorted = Object.values(players)
+      .map(p => ({ name: p.name, score: p.score || 0 }))
+      .sort((a, b) => b.score - a.score);
+
+    const winnerEl = document.getElementById('final-winner');
+    if (sorted.length > 0) {
+      winnerEl.textContent = `\uD83D\uDC51 ${sorted[0].name} \u2014 ${sorted[0].score} pts`;
+    } else {
+      winnerEl.textContent = '';
+    }
+
+    const list = document.getElementById('final-leaderboard');
+    list.innerHTML = '';
+
+    sorted.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = `lb-row ${i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other'}`;
+      const medal = i === 0 ? '\uD83E\uDD47' : i === 1 ? '\uD83E\uDD48' : i === 2 ? '\uD83E\uDD49' : `#${i + 1}`;
+      row.innerHTML = `<span class="lb-rank">${medal}</span><span class="lb-name">${escapeHtml(p.name)}</span><span class="lb-score">${p.score} pts</span>`;
       list.appendChild(row);
     });
+
+    showScreen('screen-final');
   }
 
-  function showJoin() { showScreen('screen-join'); setTimeout(function() { document.getElementById('player-name-input').focus(); }, 100); }
-
-  function joinGame() {
-    var name = document.getElementById('player-name-input').value.trim();
-    if (!name) { document.getElementById('player-name-input').focus(); return; }
-    role = 'player'; myPlayerId = 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-    players[myPlayerId] = { name: name, score: 0, currentAnswer: -1, answerTime: 0 };
-    broadcast({ type: 'player-joined', id: myPlayerId, name: name });
-    document.getElementById('player-welcome-name').textContent = 'Welcome, ' + name + '! \uD83C\uDF84';
-    showScreen('screen-player-waiting'); updateLobby();
+  function showJoin() {
+    showScreen('screen-join');
+    setTimeout(() => {
+      const input = document.getElementById('player-name-input');
+      if (input) input.focus();
+    }, 100);
   }
 
-  function loadPlayerQuestion(qIndex) {
-    var q = QUESTIONS[qIndex]; questionStartTime = Date.now();
-    document.getElementById('player-q-header').textContent = 'Question ' + (qIndex + 1) + ' of ' + QUESTIONS.length;
+  async function joinGame() {
+    const input = document.getElementById('player-name-input');
+    const name = input.value.trim();
+    if (!name) {
+      input.focus();
+      return;
+    }
+
+    role = 'player';
+    myPlayerId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+    await set(ref(db, `rooms/${ROOM_ID}/players/${myPlayerId}`), {
+      name: name,
+      score: 0,
+      currentAnswer: -1,
+      answerTime: 0,
+      lastPoints: 0
+    });
+
+    document.getElementById('player-welcome-name').textContent = `Welcome, ${name}! \uD83C\uDF84`;
+    showScreen('screen-player-waiting');
+    updateLobby();
+  }
+
+  function renderPlayerQuestion(qIndex, startedAt, duration) {
+    const q = QUESTIONS[qIndex];
+    document.getElementById('player-q-header').textContent = `Question ${qIndex + 1} of ${QUESTIONS.length}`;
     document.getElementById('player-q-emoji').textContent = q.emoji;
     document.getElementById('player-q-text').textContent = q.text;
-    var grid = document.getElementById('player-answers-grid'); grid.innerHTML = '';
-    q.answers.forEach(function(a, i) {
-      var btn = document.createElement('button'); btn.className = 'answer-btn a' + i; btn.textContent = a;
-      btn.onclick = function() { selectAnswer(i, btn); }; grid.appendChild(btn);
+
+    const grid = document.getElementById('player-answers-grid');
+    grid.innerHTML = '';
+
+    const me = myPlayerId ? players[myPlayerId] : null;
+    const alreadyAnswered = me && typeof me.currentAnswer === 'number' && me.currentAnswer >= 0;
+
+    q.answers.forEach((a, i) => {
+      const btn = document.createElement('button');
+      btn.className = `answer-btn a${i}`;
+      btn.textContent = a;
+      if (alreadyAnswered) {
+        btn.disabled = true;
+        if (me.currentAnswer === i) btn.classList.add('selected');
+      } else {
+        btn.onclick = () => selectAnswer(i, btn, startedAt || Date.now());
+      }
+      grid.appendChild(btn);
     });
-    showScreen('screen-player-question'); startPlayerTimer(qIndex);
+
+    showScreen('screen-player-question');
+    runSyncedTimer(startedAt, duration, 'player-timer-bar', 'player-timer-text', () => {
+      disablePlayerAnswers();
+    });
   }
 
-  function startPlayerTimer(qIndex) {
-    var pTimeLeft = QUESTIONS[qIndex].time;
-    var bar = document.getElementById('player-timer-bar'), text = document.getElementById('player-timer-text');
-    bar.style.width = '100%'; text.textContent = pTimeLeft; text.style.color = '#ffd93d';
-    clearInterval(timerInterval);
-    timerInterval = setInterval(function() {
-      pTimeLeft--; text.textContent = pTimeLeft;
-      bar.style.width = (pTimeLeft / QUESTIONS[qIndex].time * 100) + '%';
-      if (pTimeLeft <= 5) text.style.color = '#ff6b6b';
-      if (pTimeLeft <= 0) { clearInterval(timerInterval); disablePlayerAnswers(); }
-    }, 1000);
-  }
+  async function selectAnswer(index, btn, startedAt) {
+    if (!myPlayerId) return;
+    const elapsed = Math.max(0, (Date.now() - startedAt) / 1000);
 
-  function selectAnswer(index, btn) {
-    var elapsed = (Date.now() - questionStartTime) / 1000;
-    players[myPlayerId].currentAnswer = index; players[myPlayerId].answerTime = elapsed;
-    document.querySelectorAll('#player-answers-grid .answer-btn').forEach(function(b) { b.classList.remove('selected'); b.disabled = true; });
+    document.querySelectorAll('#player-answers-grid .answer-btn').forEach(b => {
+      b.classList.remove('selected');
+      b.disabled = true;
+    });
     btn.classList.add('selected');
-    broadcast({ type: 'player-answer', id: myPlayerId, answer: index, time: elapsed });
+
+    await update(ref(db, `rooms/${ROOM_ID}/players/${myPlayerId}`), {
+      currentAnswer: index,
+      answerTime: elapsed
+    });
   }
 
-  function disablePlayerAnswers() { document.querySelectorAll('#player-answers-grid .answer-btn').forEach(function(b) { b.disabled = true; }); }
+  function disablePlayerAnswers() {
+    document.querySelectorAll('#player-answers-grid .answer-btn').forEach(b => {
+      b.disabled = true;
+    });
+  }
 
   function showPlayerResult(qIndex) {
-    var q = QUESTIONS[qIndex], p = players[myPlayerId];
-    var isCorrect = q.correct.indexOf(p.currentAnswer) !== -1;
+    clearInterval(timerInterval);
+    const q = QUESTIONS[qIndex];
+    const p = myPlayerId ? players[myPlayerId] : null;
+    const ans = p && typeof p.currentAnswer === 'number' ? p.currentAnswer : -1;
+    const totalScore = p && typeof p.score === 'number' ? p.score : 0;
+    const points = p && typeof p.lastPoints === 'number' ? p.lastPoints : 0;
+    const isCorrect = q.correct.indexOf(ans) !== -1;
+
     if (isCorrect) {
-      var timeTaken = p.answerTime || q.time, timeRatio = Math.max(0, 1 - (timeTaken / q.time));
-      var points = Math.round(MAX_POINTS * (0.5 + 0.5 * timeRatio)); p.score += points; p.lastPoints = points;
       document.getElementById('result-icon').textContent = '\uD83C\uDF89';
-      document.getElementById('result-text').textContent = 'Correct!'; document.getElementById('result-text').style.color = '#6bcb77';
-      document.getElementById('result-points').textContent = '+' + points + ' points (Total: ' + p.score + ')';
-    } else if (p.currentAnswer < 0) {
+      document.getElementById('result-text').textContent = 'Correct!';
+      document.getElementById('result-text').style.color = '#6bcb77';
+      document.getElementById('result-points').textContent = `+${points} points (Total: ${totalScore})`;
+    } else if (ans < 0) {
       document.getElementById('result-icon').textContent = '\u23F0';
-      document.getElementById('result-text').textContent = "Time's up!"; document.getElementById('result-text').style.color = '#ffd93d';
-      document.getElementById('result-points').textContent = '+0 points (Total: ' + p.score + ')';
+      document.getElementById('result-text').textContent = "Time's up!";
+      document.getElementById('result-text').style.color = '#ffd93d';
+      document.getElementById('result-points').textContent = `+0 points (Total: ${totalScore})`;
     } else {
       document.getElementById('result-icon').textContent = '\u274C';
-      document.getElementById('result-text').textContent = 'Wrong answer!'; document.getElementById('result-text').style.color = '#ff6b6b';
-      document.getElementById('result-points').textContent = '+0 points (Total: ' + p.score + ')';
+      document.getElementById('result-text').textContent = 'Wrong answer!';
+      document.getElementById('result-text').style.color = '#ff6b6b';
+      document.getElementById('result-points').textContent = `+0 points (Total: ${totalScore})`;
     }
+
     showScreen('screen-player-result');
   }
 
-  if (window.location.search.indexOf('join=1') !== -1) showJoin();
+  // Escuchar cambios en jugadores
+  onValue(playersRef, (snapshot) => {
+    players = snapshot.val() || {};
+    updateLobby();
+    if (role === 'host') {
+      updateHostAnswerCount();
+    }
+  });
+
+  // Escuchar cambios de estado de la partida
+  onValue(stateRef, (snapshot) => {
+    const state = snapshot.val();
+    if (!state || !role) return;
+
+    currentQ = typeof state.qIndex === 'number' ? state.qIndex : 0;
+    const q = QUESTIONS[currentQ];
+    const duration = state.duration || (q ? q.time : 20);
+    const startedAt = state.questionStartAt || Date.now();
+
+    if (state.phase === 'lobby') {
+      lastRenderedQuestionKey = null;
+      lastRenderedRevealKey = null;
+      if (role === 'player') {
+        showScreen('screen-player-waiting');
+      }
+    } else if (state.phase === 'question') {
+      lastRenderedRevealKey = null;
+      const qKey = `${currentQ}_${startedAt}`;
+      if (lastRenderedQuestionKey !== qKey) {
+        lastRenderedQuestionKey = qKey;
+        if (role === 'host') {
+          renderHostQuestionView(currentQ, startedAt, duration);
+        } else if (role === 'player') {
+          renderPlayerQuestion(currentQ, startedAt, duration);
+        }
+      }
+    } else if (state.phase === 'reveal') {
+      clearInterval(timerInterval);
+      const rKey = `reveal_${currentQ}`;
+      if (lastRenderedRevealKey !== rKey) {
+        lastRenderedRevealKey = rKey;
+        if (role === 'host') {
+          renderHostReveal(currentQ);
+        } else if (role === 'player') {
+          showPlayerResult(currentQ);
+        }
+      }
+    } else if (state.phase === 'leaderboard') {
+      clearInterval(timerInterval);
+      renderLeaderboardView(currentQ);
+    } else if (state.phase === 'final') {
+      clearInterval(timerInterval);
+      renderFinalLeaderboard();
+    }
+  });
+
+  // Eventos de UI
+  document.getElementById('btn-host').addEventListener('click', startAsHost);
+  document.getElementById('btn-show-join').addEventListener('click', showJoin);
+  document.getElementById('btn-start-quiz').addEventListener('click', hostStartQuiz);
+  document.getElementById('btn-join').addEventListener('click', joinGame);
+  document.getElementById('btn-show-lb').addEventListener('click', showLeaderboard);
+  document.getElementById('btn-play-again').addEventListener('click', () => location.reload());
+  document.getElementById('player-name-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') joinGame();
+  });
+
+  if (window.location.search.indexOf('join=1') !== -1) {
+    showJoin();
+  }
 </script>
 </body>
 </html>
