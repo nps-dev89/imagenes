@@ -134,13 +134,32 @@
   }
   .welcome-sub { font-size: 1.2em; color: #ccc; margin-bottom: 30px; }
 
-  .qr-box {
-    background: #fff; border-radius: 20px; padding: 30px;
-    display: inline-flex; flex-direction: column; align-items: center;
+  .chat-invite-box {
+    background: rgba(45, 22, 80, 0.9);
+    border: 2px solid #ffd93d;
+    border-radius: 20px;
+    padding: 28px 32px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
     margin-bottom: 20px;
+    max-width: 560px;
+    box-shadow: 0 0 25px rgba(255, 217, 61, 0.2);
   }
-  .qr-box canvas { display: block; }
-  .qr-link { color: #4F2170; font-weight: 700; font-size: 0.9em; margin-top: 10px; word-break: break-all; }
+  .chat-invite-text {
+    color: #ffd93d;
+    font-weight: 700;
+    font-size: 1.45em;
+    letter-spacing: 1px;
+  }
+  .chat-invite-link {
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95em;
+    margin-top: 12px;
+    word-break: break-all;
+    opacity: 0.9;
+  }
 
   .lobby-players {
     display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
@@ -327,7 +346,10 @@
   <div class="screen" id="screen-host-lobby">
     <span class="role-badge host">HOST</span>
     <div class="welcome-title" style="font-size:2em;">Waiting for Players</div>
-    <div class="welcome-sub">Share this QR code or link for players to join:</div>
+    <div class="chat-invite-box">
+      <div class="chat-invite-text">💬 CONNECT TO THE LINK SENT ON THE CHAT</div>
+      <div class="chat-invite-link" id="join-link-text"></div>
+    </div>
     <div class="player-count" id="host-player-count">0 players joined</div>
     <div class="lobby-players" id="host-player-list"></div>
     <button class="btn btn-green" id="btn-start-quiz" style="display:none;">🚀 Start Quiz!</button>
@@ -446,7 +468,6 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-  // Puedes cambiar el código de sala si quieres hacer varias partidas sin pisar datos
   const ROOM_ID = "xmas-2026";
   const roomRef = ref(db, `rooms/${ROOM_ID}`);
   const playersRef = ref(db, `rooms/${ROOM_ID}/players`);
@@ -468,7 +489,7 @@
     {
       emoji: "💶",
       text: "The I&A team has been receiving \u201Cgifts\u201D throughout 2026! How much euros do you think was transferred in I&A WBS? Hint: We are the #1 HUB in I&A transfers in MEU.",
-      answers: ["\u20AC250\u2013275k", "\u20AC275\u2013\u20AC300k", "\u20AC300\u2013\u20AC325k", "Over \u20AC325k"],
+      answers: ["\u20AC250\u2013275k", "\u20AC275\u2013\u20AC300k", "\u20AC300\u20AC325k", "Over \u20AC325k"],
       correct: [3], time: 20
     },
     {
@@ -503,12 +524,13 @@
     }
   ];
 
-const MAX_POINTS = 10;
+  const MAX_POINTS = 10;
   let role = null;
   let players = {};
   let myPlayerId = null;
   let currentQ = 0;
   let currentPhase = 'lobby';
+  let currentRoundId = null;
   let isRevealing = false;
   let questionOpenedAt = 0;
   let timerInterval = null;
@@ -520,58 +542,9 @@ const MAX_POINTS = 10;
     document.getElementById(id).classList.add('active');
   }
 
-  function generateQR() {
+  function showJoinLink() {
     const url = window.location.href.split('?')[0] + '?join=1';
-    document.getElementById('qr-link-text').textContent = url;
-    const canvas = document.getElementById('qr-canvas');
-    const ctx = canvas.getContext('2d');
-    const size = 200;
-    canvas.width = size;
-    canvas.height = size;
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = '#4F2170';
-
-    let hash = 0;
-    for (let i = 0; i < url.length; i++) {
-      hash = ((hash << 5) - hash) + url.charCodeAt(i);
-      hash |= 0;
-    }
-
-    const modules = 21;
-    const cellSize = Math.floor(size / (modules + 2));
-    const offset = Math.floor((size - cellSize * modules) / 2);
-
-    function drawFinder(x, y) {
-      ctx.fillStyle = '#4F2170';
-      ctx.fillRect(offset + x * cellSize, offset + y * cellSize, 7 * cellSize, 7 * cellSize);
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(offset + (x + 1) * cellSize, offset + (y + 1) * cellSize, 5 * cellSize, 5 * cellSize);
-      ctx.fillStyle = '#4F2170';
-      ctx.fillRect(offset + (x + 2) * cellSize, offset + (y + 2) * cellSize, 3 * cellSize, 3 * cellSize);
-    }
-
-    drawFinder(0, 0);
-    drawFinder(14, 0);
-    drawFinder(0, 14);
-
-    let seed = Math.abs(hash);
-    for (let r = 0; r < modules; r++) {
-      for (let c = 0; c < modules; c++) {
-        if ((r < 8 && c < 8) || (r < 8 && c > 12) || (r > 12 && c < 8)) continue;
-        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        if (seed % 3 !== 0) {
-          ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
-        }
-      }
-    }
-
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(offset + 8 * cellSize, offset + 8 * cellSize, 5 * cellSize, 5 * cellSize);
-    ctx.font = (cellSize * 4) + 'px serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('\uD83C\uDF84', offset + 10.5 * cellSize, offset + 10.5 * cellSize);
+    document.getElementById('join-link-text').textContent = url;
   }
 
   function updateLobby() {
@@ -613,23 +586,26 @@ const MAX_POINTS = 10;
       state: {
         phase: 'lobby',
         qIndex: 0,
+        roundId: null,
         questionStartAt: null,
         duration: QUESTIONS[0].time
       }
     });
     showScreen('screen-host-lobby');
-    generateQR();
+    showJoinLink();
   }
 
-  async function resetPlayersForQuestion() {
+  async function resetPlayersForQuestion(roundId) {
     const updates = {};
     Object.keys(players).forEach(id => {
       players[id].currentAnswer = -1;
       players[id].answerTime = 0;
       players[id].lastPoints = 0;
+      players[id].answeredForRound = null;
       updates[`players/${id}/currentAnswer`] = -1;
       updates[`players/${id}/answerTime`] = 0;
       updates[`players/${id}/lastPoints`] = 0;
+      updates[`players/${id}/answeredForRound`] = null;
     });
     if (Object.keys(updates).length > 0) {
       await update(roomRef, updates);
@@ -640,11 +616,14 @@ const MAX_POINTS = 10;
     currentQ = 0;
     isRevealing = false;
     lastRenderedQuestionKey = null;
-    await resetPlayersForQuestion();
+    const now = Date.now();
+    const roundId = `${now}_0`;
+    await resetPlayersForQuestion(roundId);
     await set(stateRef, {
       phase: 'question',
       qIndex: 0,
-      questionStartAt: Date.now(),
+      roundId: roundId,
+      questionStartAt: now,
       duration: QUESTIONS[0].time
     });
   }
@@ -653,11 +632,14 @@ const MAX_POINTS = 10;
     currentQ = qIndex;
     isRevealing = false;
     lastRenderedQuestionKey = null;
-    await resetPlayersForQuestion();
+    const now = Date.now();
+    const roundId = `${now}_${qIndex}`;
+    await resetPlayersForQuestion(roundId);
     await set(stateRef, {
       phase: 'question',
       qIndex: qIndex,
-      questionStartAt: Date.now(),
+      roundId: roundId,
+      questionStartAt: now,
       duration: QUESTIONS[qIndex].time
     });
   }
@@ -690,20 +672,23 @@ const MAX_POINTS = 10;
 
   function updateHostAnswerCount() {
     const list = Object.values(players);
-    const answered = list.filter(p => typeof p.currentAnswer === 'number' && p.currentAnswer >= 0).length;
+    const answered = list.filter(p =>
+      typeof p.currentAnswer === 'number' &&
+      p.currentAnswer >= 0 &&
+      currentRoundId &&
+      p.answeredForRound === currentRoundId
+    ).length;
     const total = list.length;
     const summaryEl = document.getElementById('host-answers-summary');
     if (summaryEl) {
       summaryEl.textContent = `${answered} / ${total} answered`;
     }
 
-    // Solo auto-revelar si realmente estamos en fase 'question', no estamos revelando ya,
-    // y ha pasado al menos 1 segundo desde que se abrió la pregunta
     if (
       role === 'host' &&
       currentPhase === 'question' &&
       !isRevealing &&
-      Date.now() - questionOpenedAt > 1000 &&
+      Date.now() - questionOpenedAt > 800 &&
       answered >= total &&
       total > 0
     ) {
@@ -712,8 +697,34 @@ const MAX_POINTS = 10;
         if (role === 'host' && currentPhase === 'question' && !isRevealing) {
           hostReveal();
         }
-      }, 500);
+      }, 400);
     }
+  }
+
+  function runSyncedTimer(startedAt, duration, barId, textId, onTimeUp) {
+    clearInterval(timerInterval);
+    const bar = document.getElementById(barId);
+    const text = document.getElementById(textId);
+    const start = startedAt || Date.now();
+
+    function tick() {
+      const elapsedSec = Math.floor((Date.now() - start) / 1000);
+      const remaining = Math.max(0, duration - elapsedSec);
+      if (text) {
+        text.textContent = remaining;
+        text.style.color = remaining <= 5 ? '#ff6b6b' : '#ffd93d';
+      }
+      if (bar) {
+        bar.style.width = `${(remaining / duration) * 100}%`;
+      }
+      if (remaining <= 0) {
+        clearInterval(timerInterval);
+        if (onTimeUp) onTimeUp();
+      }
+    }
+
+    tick();
+    timerInterval = setInterval(tick, 500);
   }
 
   async function hostReveal() {
@@ -726,13 +737,15 @@ const MAX_POINTS = 10;
 
     Object.keys(players).forEach(id => {
       const p = players[id];
-      const ans = typeof p.currentAnswer === 'number' ? p.currentAnswer : -1;
+      const validRound = currentRoundId && p.answeredForRound === currentRoundId;
+      const ans = validRound && typeof p.currentAnswer === 'number' ? p.currentAnswer : -1;
       let points = 0;
       if (q.correct.indexOf(ans) !== -1) {
         const timeTaken = typeof p.answerTime === 'number' && p.answerTime > 0 ? p.answerTime : q.time;
         const timeRatio = Math.max(0, 1 - (timeTaken / q.time));
         points = Math.round(MAX_POINTS * (0.5 + 0.5 * timeRatio));
       }
+      updates[`players/${id}/currentAnswer`] = ans;
       updates[`players/${id}/lastPoints`] = points;
       updates[`players/${id}/score`] = (p.score || 0) + points;
     });
@@ -878,7 +891,8 @@ const MAX_POINTS = 10;
       score: 0,
       currentAnswer: -1,
       answerTime: 0,
-      lastPoints: 0
+      lastPoints: 0,
+      answeredForRound: null
     });
 
     document.getElementById('player-welcome-name').textContent = `Welcome, ${name}! \uD83C\uDF84`;
@@ -896,7 +910,13 @@ const MAX_POINTS = 10;
     grid.innerHTML = '';
 
     const me = myPlayerId ? players[myPlayerId] : null;
-    const alreadyAnswered = me && typeof me.currentAnswer === 'number' && me.currentAnswer >= 0;
+    const alreadyAnswered = !!(
+      me &&
+      typeof me.currentAnswer === 'number' &&
+      me.currentAnswer >= 0 &&
+      currentRoundId &&
+      me.answeredForRound === currentRoundId
+    );
 
     q.answers.forEach((a, i) => {
       const btn = document.createElement('button');
@@ -929,7 +949,8 @@ const MAX_POINTS = 10;
 
     await update(ref(db, `rooms/${ROOM_ID}/players/${myPlayerId}`), {
       currentAnswer: index,
-      answerTime: elapsed
+      answerTime: elapsed,
+      answeredForRound: currentRoundId
     });
   }
 
@@ -968,7 +989,6 @@ const MAX_POINTS = 10;
     showScreen('screen-player-result');
   }
 
-  // Escuchar cambios en jugadores
   onValue(playersRef, (snapshot) => {
     players = snapshot.val() || {};
     updateLobby();
@@ -977,12 +997,12 @@ const MAX_POINTS = 10;
     }
   });
 
-  // Escuchar cambios de estado de la partida
   onValue(stateRef, (snapshot) => {
     const state = snapshot.val();
     if (!state || !role) return;
 
     currentPhase = state.phase;
+    currentRoundId = state.roundId || null;
     currentQ = typeof state.qIndex === 'number' ? state.qIndex : 0;
     const q = QUESTIONS[currentQ];
     const duration = state.duration || (q ? q.time : 20);
@@ -997,7 +1017,7 @@ const MAX_POINTS = 10;
       }
     } else if (state.phase === 'question') {
       lastRenderedRevealKey = null;
-      const qKey = `${currentQ}_${startedAt}`;
+      const qKey = `${currentQ}_${currentRoundId || startedAt}`;
       if (lastRenderedQuestionKey !== qKey) {
         lastRenderedQuestionKey = qKey;
         if (role === 'host') {
@@ -1008,7 +1028,7 @@ const MAX_POINTS = 10;
       }
     } else if (state.phase === 'reveal') {
       clearInterval(timerInterval);
-      const rKey = `reveal_${currentQ}`;
+      const rKey = `reveal_${currentQ}_${currentRoundId || ''}`;
       if (lastRenderedRevealKey !== rKey) {
         lastRenderedRevealKey = rKey;
         if (role === 'host') {
@@ -1028,7 +1048,6 @@ const MAX_POINTS = 10;
     }
   });
 
-  // Eventos de UI
   document.getElementById('btn-host').addEventListener('click', startAsHost);
   document.getElementById('btn-show-join').addEventListener('click', showJoin);
   document.getElementById('btn-start-quiz').addEventListener('click', hostStartQuiz);
