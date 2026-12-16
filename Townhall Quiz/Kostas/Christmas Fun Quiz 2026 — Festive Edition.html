@@ -1,0 +1,759 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 I&A Christmas Fun Quiz 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=Mountains+of+Christmas:wght@400;700&family=Caveat:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Mountains of Christmas', 'Caveat', 'Poppins', cursive, sans-serif;
+    background: linear-gradient(170deg, #1a0a2e 0%, #0d1b0e 30%, #1a0a2e 50%, #2d0a0a 75%, #1a0a2e 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Christmas lights bar at top */
+  .xmas-lights {
+    position: fixed; top: 0; left: 0; width: 100%; height: 6px;
+    z-index: 3; pointer-events: none;
+    background: repeating-linear-gradient(90deg,
+      #ff0000 0px, #ff0000 20px,
+      #00cc00 20px, #00cc00 40px,
+      #ffd700 40px, #ffd700 60px,
+      #ff4500 60px, #ff4500 80px,
+      #00bfff 80px, #00bfff 100px
+    );
+    box-shadow: 0 0 10px rgba(255,0,0,0.4), 0 0 20px rgba(0,204,0,0.3), 0 0 15px rgba(255,215,0,0.3);
+  }
+
+  /* Snow layer 1 */
+  .snow {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(3px 3px at 5% 15%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(2px 2px at 12% 45%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(3px 3px at 20% 30%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(2px 2px at 28% 75%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 35% 10%, rgba(255,255,255,0.9), transparent),
+      radial-gradient(2px 2px at 40% 70%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(3px 3px at 48% 55%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 55% 25%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(2px 2px at 60% 20%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(3px 3px at 68% 60%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(2px 2px at 75% 85%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(1px 1px at 80% 50%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(3px 3px at 85% 35%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(2px 2px at 90% 40%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(1px 1px at 95% 70%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(2px 2px at 70% 90%, rgba(255,255,255,0.5), transparent);
+    background-size: 300px 400px;
+  }
+
+  /* Snow layer 2 */
+  .snow2 {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(2px 2px at 8% 22%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(3px 3px at 18% 58%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 32% 38%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(2px 2px at 45% 82%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(3px 3px at 58% 12%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 72% 48%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(2px 2px at 88% 68%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(3px 3px at 95% 28%, rgba(255,255,255,0.3), transparent);
+    background-size: 250px 350px;
+  }
+
+  /* Festive bokeh glow */
+  .bokeh {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(80px 80px at 10% 20%, rgba(255,0,0,0.06), transparent),
+      radial-gradient(100px 100px at 85% 15%, rgba(0,200,0,0.05), transparent),
+      radial-gradient(90px 90px at 50% 80%, rgba(255,215,0,0.05), transparent),
+      radial-gradient(70px 70px at 25% 65%, rgba(0,150,255,0.04), transparent),
+      radial-gradient(110px 110px at 75% 50%, rgba(255,0,0,0.04), transparent),
+      radial-gradient(60px 60px at 90% 85%, rgba(0,200,0,0.06), transparent);
+  }
+
+  /* Falling Christmas items */
+  .falling-items {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .fall-item {
+    position: absolute; top: -60px; font-size: 28px; opacity: 0.5;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .snow { animation: snowfall 8s linear infinite; }
+    .snow2 { animation: snowfall2 12s linear infinite; }
+    .xmas-lights { animation: lightsGlow 2s ease-in-out infinite alternate; }
+    @keyframes snowfall { to { background-position: 0 400px; } }
+    @keyframes snowfall2 { to { background-position: 50px 350px; } }
+    @keyframes lightsGlow {
+      0% { opacity: 0.7; box-shadow: 0 0 8px rgba(255,0,0,0.3), 0 0 15px rgba(0,204,0,0.2); }
+      100% { opacity: 1; box-shadow: 0 0 15px rgba(255,0,0,0.6), 0 0 25px rgba(0,204,0,0.5), 0 0 20px rgba(255,215,0,0.5); }
+    }
+    .fall-item { animation: fallDown var(--dur) linear infinite; animation-delay: var(--delay); }
+    @keyframes fallDown {
+      0% { transform: translateY(-60px) rotate(0deg); opacity: 0; }
+      5% { opacity: var(--opa); }
+      90% { opacity: var(--opa); }
+      100% { transform: translateY(calc(100vh + 60px)) rotate(var(--rot)); opacity: 0; }
+    }
+    .fall-item.sway { animation: fallSway var(--dur) ease-in-out infinite; animation-delay: var(--delay); }
+    @keyframes fallSway {
+      0% { transform: translateY(-60px) translateX(0px) rotate(0deg); opacity: 0; }
+      5% { opacity: var(--opa); }
+      25% { transform: translateY(25vh) translateX(20px) rotate(90deg); }
+      50% { transform: translateY(50vh) translateX(-15px) rotate(180deg); }
+      75% { transform: translateY(75vh) translateX(10px) rotate(270deg); }
+      90% { opacity: var(--opa); }
+      100% { transform: translateY(calc(100vh + 60px)) translateX(-5px) rotate(var(--rot)); opacity: 0; }
+    }
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 900px; margin: 0 auto; padding: 20px;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+
+  .screen { display: none; width: 100%; text-align: center; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  .welcome-title {
+    font-size: 3em; font-weight: 700; margin-bottom: 10px;
+    background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .welcome-sub { font-size: 1.2em; color: #ccc; margin-bottom: 30px; }
+
+  .qr-box {
+    background: #fff; border-radius: 20px; padding: 30px;
+    display: inline-flex; flex-direction: column; align-items: center;
+    margin-bottom: 20px;
+  }
+  .qr-box canvas { display: block; }
+  .qr-link { color: #4F2170; font-weight: 700; font-size: 0.9em; margin-top: 10px; word-break: break-all; }
+
+  .lobby-players {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    margin: 20px 0; max-width: 600px;
+  }
+  .player-chip {
+    background: linear-gradient(135deg, #4F2170, #7b3fa0);
+    padding: 8px 18px; border-radius: 30px; font-weight: 700; font-size: 0.95em;
+  }
+  .player-count { font-size: 1.3em; color: #ffd93d; font-weight: 700; margin: 10px 0; }
+
+  .join-input {
+    font-family: 'Mountains of Christmas', 'Caveat', cursive; font-size: 1.2em; padding: 14px 24px;
+    border: none; border-radius: 12px; width: 300px; text-align: center;
+    background: #2d1650; color: #fff; outline: none;
+    border: 2px solid #7b3fa0;
+  }
+  .join-input::placeholder { color: #999; }
+  .join-input:focus { border-color: #ffd93d; }
+
+  .btn {
+    font-family: 'Mountains of Christmas', 'Caveat', cursive; font-size: 1.1em; font-weight: 700;
+    padding: 14px 40px; border: none; border-radius: 12px;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    margin: 8px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+  .btn-primary { background: linear-gradient(135deg, #E18719, #f5a623); color: #fff; }
+  .btn-green { background: linear-gradient(135deg, #287819, #3da82e); color: #fff; }
+  .btn-purple { background: linear-gradient(135deg, #4F2170, #7b3fa0); color: #fff; }
+
+  .q-header {
+    font-size: 0.9em; color: #ffd93d; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px;
+  }
+  .q-emoji { font-size: 3em; margin-bottom: 10px; }
+  .q-text { font-size: 1.4em; font-weight: 700; line-height: 1.4; margin-bottom: 25px; max-width: 750px; }
+
+  .timer-bar-container {
+    width: 100%; max-width: 600px; height: 12px;
+    background: #2d1650; border-radius: 6px; margin-bottom: 8px; overflow: hidden;
+  }
+  .timer-bar {
+    height: 100%; border-radius: 6px;
+    background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77);
+    transition: width 1s linear;
+  }
+  .timer-text { font-size: 1.5em; font-weight: 700; color: #ffd93d; margin-bottom: 20px; }
+
+  .answers-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    width: 100%; max-width: 700px;
+  }
+  .answer-btn {
+    font-family: 'Mountains of Christmas', 'Caveat', cursive; font-size: 1.05em; font-weight: 700;
+    padding: 20px; border: 3px solid transparent; border-radius: 14px;
+    cursor: pointer; transition: all 0.2s; color: #fff; text-align: center;
+  }
+  .answer-btn:hover { transform: scale(1.03); filter: brightness(1.1); }
+  .answer-btn.a0 { background: #e74c3c; }
+  .answer-btn.a1 { background: #3498db; }
+  .answer-btn.a2 { background: #f39c12; }
+  .answer-btn.a3 { background: #27ae60; }
+  .answer-btn.selected { border-color: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.4); }
+  .answer-btn.correct-reveal { border-color: #ffd93d; box-shadow: 0 0 25px rgba(255,217,61,0.6); }
+  .answer-btn.wrong-reveal { opacity: 0.35; }
+  .answer-btn:disabled { cursor: default; }
+
+  .result-icon { font-size: 4em; margin-bottom: 10px; }
+  .result-text { font-size: 1.5em; font-weight: 700; margin-bottom: 5px; }
+  .result-points { font-size: 1.2em; color: #ffd93d; font-weight: 700; }
+
+  .leaderboard { width: 100%; max-width: 500px; margin: 20px auto; }
+  .lb-title { font-size: 1.8em; font-weight: 700; margin-bottom: 15px; color: #ffd93d; }
+  .lb-row {
+    display: flex; align-items: center; padding: 12px 20px;
+    border-radius: 12px; margin-bottom: 8px; font-weight: 700; font-size: 1.1em;
+  }
+  .lb-row.rank-1 { background: linear-gradient(135deg, #ffd93d, #f5a623); color: #1a0a2e; font-size: 1.3em; }
+  .lb-row.rank-2 { background: linear-gradient(135deg, #c0c0c0, #a8a8a8); color: #1a0a2e; }
+  .lb-row.rank-3 { background: linear-gradient(135deg, #cd7f32, #b8722e); color: #fff; }
+  .lb-row.rank-other { background: #2d1650; color: #ccc; }
+  .lb-rank { width: 40px; font-weight: 700; }
+  .lb-name { flex: 1; text-align: left; }
+  .lb-score { font-weight: 700; }
+
+  .xmas-border {
+    position: relative; padding: 40px 30px; border-radius: 20px;
+    background: rgba(26,10,46,0.85);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    box-shadow: 0 0 30px rgba(255,0,0,0.15), 0 0 60px rgba(0,200,0,0.1), inset 0 0 30px rgba(79,33,112,0.3);
+  }
+  .xmas-border::before {
+    content: ''; position: absolute; inset: -3px; border-radius: 22px; z-index: -1;
+    background: linear-gradient(135deg, #ff0000, #00cc00, #ffd700, #ff0000, #00cc00);
+    background-size: 300% 300%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .xmas-border::before { animation: borderShift 4s ease infinite; }
+    @keyframes borderShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  }
+
+  .trophy { font-size: 5em; margin-bottom: 10px; }
+  .final-title { font-size: 2.2em; font-weight: 700; color: #ffd93d; margin-bottom: 5px; }
+  .winner-name { font-size: 1.8em; font-weight: 700; margin: 10px 0; }
+
+  .waiting-msg { font-size: 1.3em; color: #ccc; margin: 20px 0; }
+  .pulse-dot {
+    display: inline-block; width: 12px; height: 12px;
+    background: #ffd93d; border-radius: 50%; margin: 0 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse-dot { animation: pulse 1.2s ease-in-out infinite; }
+    .pulse-dot:nth-child(2) { animation-delay: 0.2s; }
+    .pulse-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulse { 0%,100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+  }
+
+  .role-badge {
+    display: inline-block; padding: 4px 14px; border-radius: 20px;
+    font-size: 0.8em; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 15px;
+  }
+  .role-badge.host { background: #E18719; color: #fff; }
+  .role-badge.player { background: #287819; color: #fff; }
+
+  .answers-summary { margin-top: 15px; font-size: 0.95em; color: #ccc; }
+
+  @media (max-width: 600px) {
+    .welcome-title { font-size: 2em; }
+    .q-text { font-size: 1.1em; }
+    .answers-grid { grid-template-columns: 1fr; }
+    .answer-btn { padding: 16px; }
+    .xmas-border { padding: 25px 15px; }
+    .fall-item { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="xmas-lights"></div>
+<div class="snow"></div>
+<div class="snow2"></div>
+<div class="bokeh"></div>
+
+<!-- Falling Christmas items -->
+<div class="falling-items">
+  <span class="fall-item sway" style="left:3%;--dur:14s;--delay:0s;--opa:0.45;--rot:360deg;font-size:30px;">🍪</span>
+  <span class="fall-item" style="left:10%;--dur:18s;--delay:2s;--opa:0.35;--rot:180deg;font-size:24px;">🎄</span>
+  <span class="fall-item sway" style="left:17%;--dur:16s;--delay:5s;--opa:0.4;--rot:270deg;font-size:26px;">⭐</span>
+  <span class="fall-item" style="left:24%;--dur:20s;--delay:1s;--opa:0.3;--rot:360deg;font-size:22px;">🎅</span>
+  <span class="fall-item sway" style="left:31%;--dur:15s;--delay:8s;--opa:0.4;--rot:180deg;font-size:28px;">🍬</span>
+  <span class="fall-item" style="left:38%;--dur:19s;--delay:3s;--opa:0.35;--rot:270deg;font-size:24px;">❄️</span>
+  <span class="fall-item sway" style="left:45%;--dur:17s;--delay:6s;--opa:0.4;--rot:360deg;font-size:30px;">🎁</span>
+  <span class="fall-item" style="left:52%;--dur:14s;--delay:10s;--opa:0.35;--rot:180deg;font-size:26px;">🦌</span>
+  <span class="fall-item sway" style="left:59%;--dur:21s;--delay:4s;--opa:0.3;--rot:270deg;font-size:22px;">🔔</span>
+  <span class="fall-item" style="left:66%;--dur:16s;--delay:7s;--opa:0.45;--rot:360deg;font-size:28px;">🍪</span>
+  <span class="fall-item sway" style="left:73%;--dur:18s;--delay:0.5s;--opa:0.35;--rot:180deg;font-size:24px;">🎄</span>
+  <span class="fall-item" style="left:80%;--dur:15s;--delay:9s;--opa:0.4;--rot:270deg;font-size:30px;">⛄</span>
+  <span class="fall-item sway" style="left:87%;--dur:20s;--delay:2.5s;--opa:0.35;--rot:360deg;font-size:22px;">🌟</span>
+  <span class="fall-item" style="left:94%;--dur:17s;--delay:6.5s;--opa:0.4;--rot:180deg;font-size:26px;">🧦</span>
+  <span class="fall-item sway" style="left:7%;--dur:22s;--delay:11s;--opa:0.3;--rot:270deg;font-size:24px;">🎀</span>
+  <span class="fall-item" style="left:14%;--dur:13s;--delay:13s;--opa:0.4;--rot:360deg;font-size:28px;">🕯️</span>
+  <span class="fall-item sway" style="left:42%;--dur:19s;--delay:12s;--opa:0.35;--rot:180deg;font-size:26px;">🍪</span>
+  <span class="fall-item" style="left:56%;--dur:16s;--delay:14s;--opa:0.4;--rot:270deg;font-size:24px;">🎄</span>
+  <span class="fall-item sway" style="left:70%;--dur:21s;--delay:3.5s;--opa:0.3;--rot:360deg;font-size:30px;">🎅</span>
+  <span class="fall-item" style="left:35%;--dur:18s;--delay:15s;--opa:0.35;--rot:180deg;font-size:22px;">❄️</span>
+  <span class="fall-item sway" style="left:50%;--dur:15s;--delay:16s;--opa:0.4;--rot:270deg;font-size:28px;">🎁</span>
+  <span class="fall-item" style="left:85%;--dur:20s;--delay:8.5s;--opa:0.35;--rot:360deg;font-size:24px;">⭐</span>
+</div>
+
+<div class="container">
+
+  <!-- SCREEN: Welcome -->
+  <div class="screen active" id="screen-welcome">
+    <div style="font-size:4em; margin-bottom:10px;">🎄</div>
+    <div class="welcome-title">I&A Christmas Quiz 2026</div>
+    <div class="welcome-sub">Get ready for some festive fun!</div>
+    <div style="font-size:1.5em; margin-bottom:20px;">🎅 🦌 🎁 ❄️ ⛄ 🌟</div>
+    <button class="btn btn-primary" onclick="startAsHost()">🎅 I'm the Host</button>
+    <button class="btn btn-purple" onclick="showJoin()">🎮 Join as Player</button>
+  </div>
+
+  <!-- SCREEN: Host Lobby -->
+  <div class="screen" id="screen-host-lobby">
+    <span class="role-badge host">HOST</span>
+    <div class="welcome-title" style="font-size:2em;">Waiting for Players</div>
+    <div class="welcome-sub">Share this QR code or link for players to join:</div>
+    <div class="qr-box">
+      <canvas id="qr-canvas"></canvas>
+      <div class="qr-link" id="qr-link-text"></div>
+    </div>
+    <div class="player-count" id="host-player-count">0 players joined</div>
+    <div class="lobby-players" id="host-player-list"></div>
+    <button class="btn btn-green" onclick="hostStartQuiz()" id="btn-start-quiz" style="display:none;">🚀 Start Quiz!</button>
+  </div>
+
+  <!-- SCREEN: Player Join -->
+  <div class="screen" id="screen-join">
+    <div style="font-size:3em; margin-bottom:10px;">🎮</div>
+    <div class="welcome-title" style="font-size:1.8em;">Join the Quiz!</div>
+    <div style="margin:20px 0;">
+      <input type="text" class="join-input" id="player-name-input" placeholder="Enter your name" maxlength="20" onkeydown="if(event.key==='Enter')joinGame()">
+    </div>
+    <button class="btn btn-green" onclick="joinGame()">Join! 🎉</button>
+  </div>
+
+  <!-- SCREEN: Player Waiting -->
+  <div class="screen" id="screen-player-waiting">
+    <span class="role-badge player">PLAYER</span>
+    <div style="font-size:3em; margin-bottom:10px;">⏳</div>
+    <div class="welcome-title" style="font-size:1.6em;" id="player-welcome-name">Welcome!</div>
+    <div class="waiting-msg">
+      Waiting for the host to start
+      <span class="pulse-dot"></span>
+      <span class="pulse-dot"></span>
+      <span class="pulse-dot"></span>
+    </div>
+    <div class="player-count" id="waiting-player-count">0 players joined</div>
+    <div class="lobby-players" id="waiting-player-list"></div>
+  </div>
+
+  <!-- SCREEN: Host Question -->
+  <div class="screen" id="screen-host-question">
+    <span class="role-badge host">HOST</span>
+    <div class="q-header" id="host-q-header">Question 1 of 8</div>
+    <div class="q-emoji" id="host-q-emoji"></div>
+    <div class="q-text" id="host-q-text"></div>
+    <div class="timer-bar-container"><div class="timer-bar" id="host-timer-bar"></div></div>
+    <div class="timer-text" id="host-timer-text">20</div>
+    <div class="answers-grid" id="host-answers-grid"></div>
+    <div class="answers-summary" id="host-answers-summary"></div>
+  </div>
+
+  <!-- SCREEN: Player Question -->
+  <div class="screen" id="screen-player-question">
+    <span class="role-badge player">PLAYER</span>
+    <div class="q-header" id="player-q-header">Question 1 of 8</div>
+    <div class="q-emoji" id="player-q-emoji"></div>
+    <div class="q-text" id="player-q-text"></div>
+    <div class="timer-bar-container"><div class="timer-bar" id="player-timer-bar"></div></div>
+    <div class="timer-text" id="player-timer-text">20</div>
+    <div class="answers-grid" id="player-answers-grid"></div>
+  </div>
+
+  <!-- SCREEN: Player Result -->
+  <div class="screen" id="screen-player-result">
+    <span class="role-badge player">PLAYER</span>
+    <div class="result-icon" id="result-icon">✅</div>
+    <div class="result-text" id="result-text">Correct!</div>
+    <div class="result-points" id="result-points">+10 points</div>
+    <div class="waiting-msg" style="margin-top:20px;">
+      Waiting for next question
+      <span class="pulse-dot"></span>
+      <span class="pulse-dot"></span>
+      <span class="pulse-dot"></span>
+    </div>
+  </div>
+
+  <!-- SCREEN: Host Reveal -->
+  <div class="screen" id="screen-host-reveal">
+    <span class="role-badge host">HOST</span>
+    <div class="q-header" id="reveal-q-header">Question 1 of 8</div>
+    <div class="q-text" id="reveal-q-text" style="font-size:1.1em;"></div>
+    <div class="answers-grid" id="reveal-answers-grid" style="margin-bottom:20px;"></div>
+    <button class="btn btn-primary" onclick="showLeaderboard()">📊 Show Leaderboard</button>
+  </div>
+
+  <!-- SCREEN: Leaderboard -->
+  <div class="screen" id="screen-leaderboard">
+    <div style="font-size:2.5em; margin-bottom:5px;">🏆</div>
+    <div class="lb-title">Top 5 Leaderboard</div>
+    <div class="q-header" id="lb-q-header" style="margin-bottom:15px;"></div>
+    <div class="leaderboard" id="leaderboard-list"></div>
+    <button class="btn btn-green" onclick="nextQuestion()" id="btn-next-q">Next Question ➡️</button>
+  </div>
+
+  <!-- SCREEN: Final -->
+  <div class="screen" id="screen-final">
+    <div class="xmas-border">
+      <div class="trophy">🏆</div>
+      <div class="final-title">Quiz Complete!</div>
+      <div style="font-size:1.5em; color:#ffd93d; margin:15px 0 5px; font-weight:700;">🎄 Merry Xmas from I&A and CX! 🎄</div>
+      <div style="font-size:2.5em; margin:5px 0 15px;">🎅🦌🎁🌟❄️⛄</div>
+      <div class="winner-name" id="final-winner"></div>
+      <div class="leaderboard" id="final-leaderboard"></div>
+      <button class="btn btn-purple" onclick="location.reload()">🔄 Play Again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var QUESTIONS = [
+    {
+      emoji: "🤖",
+      text: "AI tools and most importantly Synthetic Personas have been popping up everywhere in 2026! How many do you think were created? Hint: Not just SCE but at MEU level!",
+      answers: ["Under 1000", "1,000\u20133,000", "3,000\u20135,000", "Over 5,000"],
+      correct: [2], time: 20
+    },
+    {
+      emoji: "📊",
+      text: "The I&A team has been sharing knowledge all year! How many presentations & analysis do you think we\u2019ve delivered in 2026 to SCE team?",
+      answers: ["Under 50", "50\u2013100", "100\u2013200", "Over 200"],
+      correct: [2], time: 20
+    },
+    {
+      emoji: "💶",
+      text: "The I&A team has been receiving \u201Cgifts\u201D throughout 2026! How much euros do you think was transferred in I&A WBS? Hint: We are the #1 HUB in I&A transfers in MEU.",
+      answers: ["\u20AC250\u2013275k", "\u20AC275\u2013\u20AC300k", "\u20AC300\u2013\u20AC325k", "Over \u20AC325k"],
+      correct: [3], time: 20
+    },
+    {
+      emoji: "💬",
+      text: "What was the most asked question to I&A this year?",
+      answers: ["\u201CCan you pull these numbers for this?\u201D", "\u201CWhy xx brand is declining?\u201D", "\u201CCan we have the results earlier?\u201D", "\u201CCan you update the numbers in this slide?\u201D"],
+      correct: [2], time: 20
+    },
+    {
+      emoji: "📋",
+      text: "The media plan is approved, but\u2026 What can still go wrong?",
+      answers: ["The budget changes", "The brief changes\u2026 again!", "The airing changes", "All of the above. Merry Christmas!"],
+      correct: [3], time: 20
+    },
+    {
+      emoji: "🎬",
+      text: "What would be the title of our CX Christmas movie?",
+      answers: ["The Missing Budget", "All Markets, All at Once", "The Campaign That Never Ends", "Home Alone with the Media Agency"],
+      correct: [0, 1, 2, 3], time: 20
+    },
+    {
+      emoji: "✨",
+      text: "What is the magic word in every media plan?",
+      answers: ["Reach", "Budget", "Optimization"],
+      correct: [2], time: 20
+    },
+    {
+      emoji: "🎄",
+      text: "What is the CX team\u2019s favorite Christmas activity?",
+      answers: ["Christmas shopping", "Budget cuts & media shifts", "Cutting budgets and shifting plans", "Asking for more budget after the cuts \uD83D\uDE0A"],
+      correct: [2], time: 20
+    }
+  ];
+
+  var TIME_LIMIT = 20;
+  var MAX_POINTS = 10;
+  var role = null;
+  var players = {};
+  var myPlayerId = null;
+  var currentQ = 0;
+  var timerInterval = null;
+  var timeLeft = TIME_LIMIT;
+  var questionStartTime = 0;
+  var channel = null;
+
+  try {
+    channel = new BroadcastChannel('xmas-quiz-2026');
+    channel.onmessage = function(e) { handleMessage(e.data); };
+  } catch(ex) {}
+
+  function broadcast(msg) { if (channel) channel.postMessage(msg); }
+
+  function handleMessage(msg) {
+    switch(msg.type) {
+      case 'player-joined':
+        players[msg.id] = { name: msg.name, score: 0, currentAnswer: -1, answerTime: 0 };
+        updateLobby(); break;
+      case 'quiz-start':
+        if (role === 'player') { showScreen('screen-player-question'); loadPlayerQuestion(0); } break;
+      case 'show-question':
+        currentQ = msg.qIndex;
+        if (role === 'player') { showScreen('screen-player-question'); loadPlayerQuestion(msg.qIndex); } break;
+      case 'player-answer':
+        if (role === 'host' && players[msg.id]) {
+          players[msg.id].currentAnswer = msg.answer;
+          players[msg.id].answerTime = msg.time;
+          updateHostAnswerCount();
+        } break;
+      case 'time-up':
+        if (role === 'player') { clearInterval(timerInterval); disablePlayerAnswers(); } break;
+      case 'reveal':
+        if (role === 'player') { showPlayerResult(msg.qIndex); } break;
+      case 'final':
+        if (role === 'player') {
+          if (msg.players) { Object.keys(msg.players).forEach(function(id) { if (players[id]) players[id].score = msg.players[id].score; }); }
+          showScreen('screen-final'); renderFinalLeaderboard();
+        } break;
+    }
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+  }
+
+  function startAsHost() { role = 'host'; showScreen('screen-host-lobby'); generateQR(); }
+
+  function generateQR() {
+    var url = window.location.href.split('?')[0] + '?join=1';
+    document.getElementById('qr-link-text').textContent = url;
+    var canvas = document.getElementById('qr-canvas');
+    var ctx = canvas.getContext('2d');
+    var size = 200; canvas.width = size; canvas.height = size;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size); ctx.fillStyle = '#4F2170';
+    var hash = 0;
+    for (var i = 0; i < url.length; i++) { hash = ((hash << 5) - hash) + url.charCodeAt(i); hash |= 0; }
+    var modules = 21, cellSize = Math.floor(size / (modules + 2)), offset = Math.floor((size - cellSize * modules) / 2);
+    function drawFinder(x, y) {
+      ctx.fillStyle = '#4F2170';
+      ctx.fillRect(offset + x * cellSize, offset + y * cellSize, 7 * cellSize, 7 * cellSize);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(offset + (x+1) * cellSize, offset + (y+1) * cellSize, 5 * cellSize, 5 * cellSize);
+      ctx.fillStyle = '#4F2170';
+      ctx.fillRect(offset + (x+2) * cellSize, offset + (y+2) * cellSize, 3 * cellSize, 3 * cellSize);
+    }
+    drawFinder(0, 0); drawFinder(14, 0); drawFinder(0, 14);
+    var seed = Math.abs(hash);
+    for (var r = 0; r < modules; r++) {
+      for (var c = 0; c < modules; c++) {
+        if ((r < 8 && c < 8) || (r < 8 && c > 12) || (r > 12 && c < 8)) continue;
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        if (seed % 3 !== 0) ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+      }
+    }
+    ctx.fillStyle = '#fff'; ctx.fillRect(offset + 8 * cellSize, offset + 8 * cellSize, 5 * cellSize, 5 * cellSize);
+    ctx.font = (cellSize * 4) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('\uD83C\uDF84', offset + 10.5 * cellSize, offset + 10.5 * cellSize);
+  }
+
+  function updateLobby() {
+    var names = Object.values(players).map(function(p) { return p.name; });
+    var count = names.length;
+    var chips = names.map(function(n) { return '<span class="player-chip">' + n + '</span>'; }).join('');
+    var label = count + ' player' + (count !== 1 ? 's' : '') + ' joined';
+    var hl = document.getElementById('host-player-list'), hc = document.getElementById('host-player-count');
+    if (hl) { hc.textContent = label; hl.innerHTML = chips; document.getElementById('btn-start-quiz').style.display = count > 0 ? 'inline-block' : 'none'; }
+    var wl = document.getElementById('waiting-player-list'), wc = document.getElementById('waiting-player-count');
+    if (wl) { wc.textContent = label; wl.innerHTML = chips; }
+  }
+
+  function hostStartQuiz() { currentQ = 0; broadcast({ type: 'quiz-start' }); showHostQuestion(0); }
+
+  function showHostQuestion(qIndex) {
+    currentQ = qIndex; var q = QUESTIONS[qIndex];
+    Object.keys(players).forEach(function(id) { players[id].currentAnswer = -1; players[id].answerTime = 0; });
+    document.getElementById('host-q-header').textContent = 'Question ' + (qIndex + 1) + ' of ' + QUESTIONS.length;
+    document.getElementById('host-q-emoji').textContent = q.emoji;
+    document.getElementById('host-q-text').textContent = q.text;
+    var grid = document.getElementById('host-answers-grid'); grid.innerHTML = '';
+    q.answers.forEach(function(a, i) { var btn = document.createElement('div'); btn.className = 'answer-btn a' + i; btn.textContent = a; btn.style.cursor = 'default'; grid.appendChild(btn); });
+    document.getElementById('host-answers-summary').textContent = '0 / ' + Object.keys(players).length + ' answered';
+    showScreen('screen-host-question'); broadcast({ type: 'show-question', qIndex: qIndex });
+    startHostTimer(qIndex); questionStartTime = Date.now();
+  }
+
+  function updateHostAnswerCount() {
+    var answered = Object.values(players).filter(function(p) { return p.currentAnswer >= 0; }).length;
+    var total = Object.keys(players).length;
+    document.getElementById('host-answers-summary').textContent = answered + ' / ' + total + ' answered';
+    if (answered >= total && total > 0) { clearInterval(timerInterval); setTimeout(function() { hostReveal(); }, 500); }
+  }
+
+  function startHostTimer(qIndex) {
+    timeLeft = QUESTIONS[qIndex].time;
+    var bar = document.getElementById('host-timer-bar'), text = document.getElementById('host-timer-text');
+    bar.style.width = '100%'; text.textContent = timeLeft; text.style.color = '#ffd93d';
+    clearInterval(timerInterval);
+    timerInterval = setInterval(function() {
+      timeLeft--; text.textContent = timeLeft;
+      bar.style.width = (timeLeft / QUESTIONS[qIndex].time * 100) + '%';
+      text.style.color = timeLeft <= 5 ? '#ff6b6b' : '#ffd93d';
+      if (timeLeft <= 0) { clearInterval(timerInterval); broadcast({ type: 'time-up' }); setTimeout(function() { hostReveal(); }, 1000); }
+    }, 1000);
+  }
+
+  function hostReveal() {
+    var q = QUESTIONS[currentQ];
+    Object.keys(players).forEach(function(id) {
+      var p = players[id];
+      if (q.correct.indexOf(p.currentAnswer) !== -1) {
+        var timeTaken = p.answerTime || q.time;
+        var timeRatio = Math.max(0, 1 - (timeTaken / q.time));
+        p.lastPoints = Math.round(MAX_POINTS * (0.5 + 0.5 * timeRatio));
+        p.score += p.lastPoints;
+      } else { p.lastPoints = 0; }
+    });
+    broadcast({ type: 'reveal', qIndex: currentQ });
+    document.getElementById('reveal-q-header').textContent = 'Question ' + (currentQ + 1) + ' of ' + QUESTIONS.length;
+    document.getElementById('reveal-q-text').textContent = q.text;
+    var grid = document.getElementById('reveal-answers-grid'); grid.innerHTML = '';
+    q.answers.forEach(function(a, i) {
+      var btn = document.createElement('div'); btn.className = 'answer-btn a' + i;
+      if (q.correct.indexOf(i) !== -1) { btn.classList.add('correct-reveal'); btn.textContent = '\u2705 ' + a; }
+      else { btn.classList.add('wrong-reveal'); btn.textContent = a; }
+      btn.style.cursor = 'default'; grid.appendChild(btn);
+    });
+    showScreen('screen-host-reveal');
+  }
+
+  function showLeaderboard() {
+    var sorted = Object.entries(players).map(function(e) { return { name: e[1].name, score: e[1].score }; }).sort(function(a, b) { return b.score - a.score; }).slice(0, 5);
+    document.getElementById('lb-q-header').textContent = 'After Question ' + (currentQ + 1) + ' of ' + QUESTIONS.length;
+    var list = document.getElementById('leaderboard-list'); list.innerHTML = '';
+    sorted.forEach(function(p, i) {
+      var row = document.createElement('div');
+      row.className = 'lb-row ' + (i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other');
+      var medal = i === 0 ? '\uD83E\uDD47' : i === 1 ? '\uD83E\uDD48' : i === 2 ? '\uD83E\uDD49' : '#' + (i + 1);
+      row.innerHTML = '<span class="lb-rank">' + medal + '</span><span class="lb-name">' + p.name + '</span><span class="lb-score">' + p.score + ' pts</span>';
+      list.appendChild(row);
+    });
+    var btnNext = document.getElementById('btn-next-q');
+    if (currentQ >= QUESTIONS.length - 1) { btnNext.textContent = '\uD83C\uDF84 Final Results!'; btnNext.onclick = showFinalResults; }
+    else { btnNext.textContent = 'Next Question \u27A1\uFE0F'; btnNext.onclick = nextQuestion; }
+    showScreen('screen-leaderboard');
+  }
+
+  function nextQuestion() { currentQ++; if (currentQ < QUESTIONS.length) showHostQuestion(currentQ); else showFinalResults(); }
+
+  function showFinalResults() {
+    var finalMsg = { type: 'final', players: {} };
+    Object.keys(players).forEach(function(id) { finalMsg.players[id] = { score: players[id].score }; });
+    broadcast(finalMsg); renderFinalLeaderboard(); showScreen('screen-final');
+  }
+
+  function renderFinalLeaderboard() {
+    var sorted = Object.entries(players).map(function(e) { return { name: e[1].name, score: e[1].score }; }).sort(function(a, b) { return b.score - a.score; });
+    if (sorted.length > 0) document.getElementById('final-winner').textContent = '\uD83D\uDC51 ' + sorted[0].name + ' \u2014 ' + sorted[0].score + ' pts';
+    var list = document.getElementById('final-leaderboard'); list.innerHTML = '';
+    sorted.forEach(function(p, i) {
+      var row = document.createElement('div');
+      row.className = 'lb-row ' + (i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other');
+      var medal = i === 0 ? '\uD83E\uDD47' : i === 1 ? '\uD83E\uDD48' : i === 2 ? '\uD83E\uDD49' : '#' + (i + 1);
+      row.innerHTML = '<span class="lb-rank">' + medal + '</span><span class="lb-name">' + p.name + '</span><span class="lb-score">' + p.score + ' pts</span>';
+      list.appendChild(row);
+    });
+  }
+
+  function showJoin() { showScreen('screen-join'); setTimeout(function() { document.getElementById('player-name-input').focus(); }, 100); }
+
+  function joinGame() {
+    var name = document.getElementById('player-name-input').value.trim();
+    if (!name) { document.getElementById('player-name-input').focus(); return; }
+    role = 'player'; myPlayerId = 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+    players[myPlayerId] = { name: name, score: 0, currentAnswer: -1, answerTime: 0 };
+    broadcast({ type: 'player-joined', id: myPlayerId, name: name });
+    document.getElementById('player-welcome-name').textContent = 'Welcome, ' + name + '! \uD83C\uDF84';
+    showScreen('screen-player-waiting'); updateLobby();
+  }
+
+  function loadPlayerQuestion(qIndex) {
+    var q = QUESTIONS[qIndex]; questionStartTime = Date.now();
+    document.getElementById('player-q-header').textContent = 'Question ' + (qIndex + 1) + ' of ' + QUESTIONS.length;
+    document.getElementById('player-q-emoji').textContent = q.emoji;
+    document.getElementById('player-q-text').textContent = q.text;
+    var grid = document.getElementById('player-answers-grid'); grid.innerHTML = '';
+    q.answers.forEach(function(a, i) {
+      var btn = document.createElement('button'); btn.className = 'answer-btn a' + i; btn.textContent = a;
+      btn.onclick = function() { selectAnswer(i, btn); }; grid.appendChild(btn);
+    });
+    showScreen('screen-player-question'); startPlayerTimer(qIndex);
+  }
+
+  function startPlayerTimer(qIndex) {
+    var pTimeLeft = QUESTIONS[qIndex].time;
+    var bar = document.getElementById('player-timer-bar'), text = document.getElementById('player-timer-text');
+    bar.style.width = '100%'; text.textContent = pTimeLeft; text.style.color = '#ffd93d';
+    clearInterval(timerInterval);
+    timerInterval = setInterval(function() {
+      pTimeLeft--; text.textContent = pTimeLeft;
+      bar.style.width = (pTimeLeft / QUESTIONS[qIndex].time * 100) + '%';
+      if (pTimeLeft <= 5) text.style.color = '#ff6b6b';
+      if (pTimeLeft <= 0) { clearInterval(timerInterval); disablePlayerAnswers(); }
+    }, 1000);
+  }
+
+  function selectAnswer(index, btn) {
+    var elapsed = (Date.now() - questionStartTime) / 1000;
+    players[myPlayerId].currentAnswer = index; players[myPlayerId].answerTime = elapsed;
+    document.querySelectorAll('#player-answers-grid .answer-btn').forEach(function(b) { b.classList.remove('selected'); b.disabled = true; });
+    btn.classList.add('selected');
+    broadcast({ type: 'player-answer', id: myPlayerId, answer: index, time: elapsed });
+  }
+
+  function disablePlayerAnswers() { document.querySelectorAll('#player-answers-grid .answer-btn').forEach(function(b) { b.disabled = true; }); }
+
+  function showPlayerResult(qIndex) {
+    var q = QUESTIONS[qIndex], p = players[myPlayerId];
+    var isCorrect = q.correct.indexOf(p.currentAnswer) !== -1;
+    if (isCorrect) {
+      var timeTaken = p.answerTime || q.time, timeRatio = Math.max(0, 1 - (timeTaken / q.time));
+      var points = Math.round(MAX_POINTS * (0.5 + 0.5 * timeRatio)); p.score += points; p.lastPoints = points;
+      document.getElementById('result-icon').textContent = '\uD83C\uDF89';
+      document.getElementById('result-text').textContent = 'Correct!'; document.getElementById('result-text').style.color = '#6bcb77';
+      document.getElementById('result-points').textContent = '+' + points + ' points (Total: ' + p.score + ')';
+    } else if (p.currentAnswer < 0) {
+      document.getElementById('result-icon').textContent = '\u23F0';
+      document.getElementById('result-text').textContent = "Time's up!"; document.getElementById('result-text').style.color = '#ffd93d';
+      document.getElementById('result-points').textContent = '+0 points (Total: ' + p.score + ')';
+    } else {
+      document.getElementById('result-icon').textContent = '\u274C';
+      document.getElementById('result-text').textContent = 'Wrong answer!'; document.getElementById('result-text').style.color = '#ff6b6b';
+      document.getElementById('result-points').textContent = '+0 points (Total: ' + p.score + ')';
+    }
+    showScreen('screen-player-result');
+  }
+
+  if (window.location.search.indexOf('join=1') !== -1) showJoin();
+</script>
+</body>
+</html>
