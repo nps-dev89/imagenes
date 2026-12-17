@@ -454,6 +454,8 @@ var answeredQuestions = {};
 var lastRenderedQ = -1;
 var resultShown = false;
 var listenersAttached = false;
+var TOTAL_QUESTIONS = QS.length; // 10 preguntas
+var playerCompleted = false;
 
 /* ═══ SNOW ═══ */
 (function(){var c=document.getElementById('snow');var f='❄❅❆✦·'.split('');
@@ -513,27 +515,100 @@ function ensurePlayerPresence(resetAnswers){
     db.ref('quiz/players/'+myId).update(payload);
 }
 
-joinBtn.addEventListener('click',function(){
-    if(!selName) return;
+joinBtn.addEventListener('click', function () {
+    if (!selName) return;
     myName = selName;
-    myId = myName.replace(/[^a-zA-Z0-9]/g,'_');
-    scores = {crystal:0,magnify:0,bridge:0,bolt:0};
+    myId = myName.replace(/[^a-zA-Z0-9]/g, '_');
+    scores = { crystal: 0, magnify: 0, bridge: 0, bolt: 0 };
     answeredQuestions = {};
     lastRenderedQ = -1;
     resultShown = false;
+    playerCompleted = false;
 
-    db.ref('quiz/players/'+myId).set({
-        name: myName,
-        region: selRegion,
-        joined: Date.now(),
-        answers: {}
+    var localDoneKey = 'elf_quiz_completed_' + myId;
+    var localDone = localStorage.getItem(localDoneKey) === 'true';
+
+    db.ref('quiz/players/' + myId).once('value').then(function (snap) {
+        var existing = snap.val();
+        var existingAnswers = (existing && existing.answers) ? existing.answers : {};
+        var countAnswered = Object.keys(existingAnswers).length;
+
+        // Si ya completó el quiz entero en Firebase o en este navegador -> directo a resultado bloqueado
+        if ((existing && existing.completed === true) || countAnswered >= TOTAL_QUESTIONS || localDone) {
+            playerCompleted = true;
+            answeredQuestions = existingAnswers;
+            localStorage.setItem(localDoneKey, 'true');
+            if (existing && existing.completed !== true) {
+                db.ref('quiz/players/' + myId + '/completed').set(true);
+            }
+            showResult();
+            return;
+        }
+
+        // Si NO lo ha completado entero, conservamos respuestas parciales si existían
+        answeredQuestions = existingAnswers;
+        Object.keys(answeredQuestions).forEach(function (qKey) {
+            var ansObj = answeredQuestions[qKey];
+            if (ansObj && ansObj.type && scores[ansObj.type] !== undefined) {
+                scores[ansObj.type]++;
+            }
+        });
+
+        db.ref('quiz/players/' + myId).update({
+            name: myName,
+            region: selRegion || 'I&A',
+            joined: (existing && existing.joined) ? existing.joined : Date.now(),
+            completed: false
+        });
+
+        startSelfPacedQuiz();
     });
-
-    document.getElementById('pname').textContent = myName.split(' ')[0];
-    show('s-lobby');
-    listenForGame();
 });
+function getNextUnansweredIndex() {
+    for (var i = 0; i < TOTAL_QUESTIONS; i++) {
+        if (answeredQuestions[i] === undefined) {
+            return i;
+        }
+    }
+    return -1; // Ya respondió todas
+}
 
+function startSelfPacedQuiz() {
+    if (playerCompleted) {
+        showResult();
+        return;
+    }
+
+    var nextIdx = getNextUnansweredIndex();
+    if (nextIdx === -1) {
+        finishAndLockQuiz();
+        return;
+    }
+
+    lastRenderedQ = nextIdx;
+    renderQuestion(nextIdx);
+    show('s-question');
+}
+
+function finishAndLockQuiz() {
+    playerCompleted = true;
+    localStorage.setItem('elf_quiz_completed_' + myId, 'true');
+
+    // Asegurar que todas las respuestas están guardadas y bloquear edición
+    db.ref('quiz/players/' + myId).update({
+        name: myName,
+        region: selRegion || 'I&A',
+        answers: answeredQuestions,
+        completed: true,
+        completedAt: Date.now()
+    }).then(function () {
+        show('s-calc');
+        setTimeout(function () { showResult(); }, 1200);
+    }).catch(function () {
+        // Si la regla ya bloqueó escritura previa, mostramos igualmente el resultado
+        showResult();
+    });
+}
 /* ═══ LISTEN FOR HOST COMMANDS ═══ */
 function listenForGame(){
     if(listenersAttached) return;
@@ -543,8 +618,9 @@ function listenForGame(){
         var st = snap.val() || { status: 'lobby', currentQuestion: 0, costumePollOpen: false };
         costumePollActive = !!st.costumePollOpen;
 
-        if(!costumePollActive){
-            hasVotedCostume = false;
+        if (costumePollActive && !costumePollClosedByGame && !hasVotedCostume && (st.status === 'results' || document.getElementById('s-result').classList.contains('on'))) {
+            openCostumeScreen();
+            return;
         }
 
         if(!myName || !myId){
@@ -622,7 +698,27 @@ function renderQuestion(idx){
                 type: o.k
             });
 
-            setTimeout(function(){show('s-wait')},450);
+            var answerPayload = {
+                answerIndex: optIndex,
+                letter: o.l,
+                type: o.k
+            };
+            answeredQuestions[idx] = answerPayload;
+
+            db.ref('quiz/players/' + myId + '/name').set(myName);
+            db.ref('quiz/players/' + myId + '/region').set(selRegion || 'I&A');
+            db.ref('quiz/players/' + myId + '/answers/' + idx).set(answerPayload);
+
+            setTimeout(function () {
+                var nextQ = getNextUnansweredIndex();
+                if (nextQ === -1) {
+                    finishAndLockQuiz();
+                } else {
+                    lastRenderedQ = nextQ;
+                    renderQuestion(nextQ);
+                    show('s-question');
+                }
+            }, 350);
         });
         optsEl.appendChild(btn);
     });
@@ -813,7 +909,10 @@ var storedAnswers = (myId && allPlayers[myId] && allPlayers[myId].answers) ? all
 var costumePollActive = false;
 var hasVotedCostume = false;
 var selectedCostumePerson = null;
-
+var costumePollClosedByGame = true;
+db.ref('game/costumePoll').on('value', function (snap) {
+    costumePollClosedByGame = (snap.val() === 'closed');
+});
 var costumeComboEl = document.getElementById('costume-combo');
 var costumeInpEl = document.getElementById('costume-inp');
 var costumeDropdownEl = document.getElementById('costume-dropdown');
